@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -20,6 +20,8 @@ import { DEFAULT_BRAND, brandTheme } from "@/lib/brand";
 import { formatLaundryMoney, garmentUnitPrice } from "@/lib/laundry-defaults";
 import { jost } from "@/lib/fonts";
 import { isValidCustomerEmail, showCreatedReceipt } from "@/lib/email-address";
+
+const SUCCESS_RETURN_MS = 4000;
 
 function todayISO(): string {
   return new Date().toISOString().split("T")[0];
@@ -81,7 +83,7 @@ export default function NewReceiptPage() {
   useEffect(() => {
     if (!successInfo) return;
     if (successInfo.emailAttempted && !successInfo.emailSent) return;
-    const timer = window.setTimeout(() => resetRef.current(), 2000);
+    const timer = window.setTimeout(() => resetRef.current(), SUCCESS_RETURN_MS);
     return () => window.clearTimeout(timer);
   }, [successInfo]);
 
@@ -94,29 +96,32 @@ export default function NewReceiptPage() {
     return () => document.removeEventListener("keydown", onKey);
   }, [showReceiptHelp]);
 
-  // Order items derived from garments
-  const orderItems: OrderItem[] = Object.entries(garments).map(([name, entry]) => ({
+  const orderItems: OrderItem[] = useMemo(() => Object.entries(garments).map(([name, entry]) => ({
     garment: name,
     qty: entry.qty,
     unitPrice: garmentUnitPrice(name, priceList),
-  }));
+  })), [garments, priceList]);
 
   const garmentCount = orderItems.reduce((s, i) => s + i.qty, 0);
   const garmentTotal = orderItems.reduce((s, i) => s + i.qty * i.unitPrice, 0);
-  const svcNameMap: Record<string, string> = { pressning: "Pressning", starkning: "Stärkning", vikning: "Vikning", express: "Express" };
-  const serviceLines: ServiceLine[] = services.map((svc) => {
-    const name = svcNameMap[svc] || svc;
-    return { key: svc, label: t(`service.${svc}` as Parameters<typeof t>[0]), price: priceList[name] ?? 0 };
-  });
+  const serviceLines: ServiceLine[] = useMemo(() => {
+    const svcNameMap: Record<string, string> = { pressning: "Pressning", starkning: "Stärkning", vikning: "Vikning", express: "Express" };
+    return services.map((svc) => {
+      const name = svcNameMap[svc] || svc;
+      return { key: svc, label: t(`service.${svc}` as Parameters<typeof t>[0]), price: priceList[name] ?? 0 };
+    });
+  }, [services, priceList, t]);
   const serviceTotal = serviceLines.reduce((s, l) => s + l.price, 0);
   const grandTotal = garmentTotal + serviceTotal;
   const showPrices = pricesEnabled(priceList);
 
   const handleRemove = useCallback((garment: string) => {
-    const next = { ...garments };
-    delete next[garment];
-    setGarments(next);
-  }, [garments]);
+    setGarments((prev) => {
+      const next = { ...prev };
+      delete next[garment];
+      return next;
+    });
+  }, []);
 
   const handleQtyChange = useCallback((garment: string, qty: number) => {
     if (qty <= 0) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { useI18n } from "@/lib/i18n";
 import { formatLaundryMoney, isUnpricedGarment } from "@/lib/laundry-defaults";
 
@@ -26,7 +27,7 @@ interface OrderSummaryProps {
   countryCode?: string | null;
 }
 
-export default function OrderSummary({
+function OrderSummary({
   items,
   total,
   brandColor,
@@ -135,3 +136,5 @@ export default function OrderSummary({
     </div>
   );
 }
+
+export default memo(OrderSummary);

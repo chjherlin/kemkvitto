@@ -51,7 +51,7 @@ export default function CustomerSearch({ email, onEmailChange }: CustomerSearchP
         setResults([]);
         setOpen(false);
       }
-    }, 300);
+    }, 250);
   }
 
   return (

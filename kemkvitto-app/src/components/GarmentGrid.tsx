@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { onBrand } from "@/lib/brand";
 import { formatLaundryMoney, isUnpricedGarment } from "@/lib/laundry-defaults";
@@ -19,7 +19,15 @@ interface GarmentGridProps {
   countryCode?: string | null;
 }
 
-export default function GarmentGrid({
+function garmentLabel(name: string) {
+  const parts = name.split("/");
+  if (parts.length < 2) return name;
+  return parts.map((part, index) => (
+    index < parts.length - 1 ? <span key={index}>{part}/<wbr /></span> : <span key={index}>{part}</span>
+  ));
+}
+
+function GarmentGrid({
   garments,
   onChange,
   priceList,
@@ -88,7 +96,7 @@ export default function GarmentGrid({
                 padding: "1.4rem 0.375rem 0.75rem",
               }}
             >
-              <span className="pos-tile-name">{tGarment(name)}</span>
+              <span className="pos-tile-name">{garmentLabel(tGarment(name))}</span>
               {showPrices && !isUnpricedGarment(name) && price > 0 && (
                 <span className="pos-tile-price">{formatLaundryMoney(price, countryCode)}</span>
               )}
@@ -130,3 +138,5 @@ export default function GarmentGrid({
     </div>
   );
 }
+
+export default memo(GarmentGrid);

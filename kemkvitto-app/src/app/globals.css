@@ -346,6 +346,7 @@ input:focus, textarea:focus, select:focus, button:focus-visible {
 }
 
 .pos-garment-tile {
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -384,14 +385,17 @@ input:focus, textarea:focus, select:focus, button:focus-visible {
 }
 
 .pos-tile-name {
-  /* Was 0.8125rem (13px). +15% is 14.95px, so the 16px floor applies. */
-  font-size: 1rem;
+  /* Stay on 16px while the tile is wide enough. Shrink slightly instead of breaking a word. */
+  display: block;
+  width: 100%;
+  font-size: clamp(14px, 22cqi, 16px);
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
   min-width: 0;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .pos-tile-price {
@@ -1045,4 +1049,46 @@ select,
 .edit-sheet-scroll select,
 .edit-sheet-scroll textarea {
   font-size: 16px;
+}
+
+.lang-switch {
+  position: relative;
+}
+.lang-switch-button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: none;
+  border: none;
+  color: inherit;
+  font-weight: 700;
+}
+.lang-switch-list {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 70;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  min-width: 11rem;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.lang-switch-list button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.lang-switch-list button[aria-selected="true"] {
+  font-weight: 800;
 }
