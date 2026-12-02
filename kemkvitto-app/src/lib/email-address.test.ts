@@ -18,16 +18,27 @@ test("the client and the server reject an empty or malformed address with 400", 
   assert.equal(receiptEmailRejection("  Kim@Gmail.com  "), null);
 });
 
-test("common domain typos suggest a correction and do not replace the address", () => {
-  assert.equal(suggestEmail("kim@gmial.com"), "kim@gmail.com");
-  assert.equal(suggestEmail("kim@gmai.com"), "kim@gmail.com");
-  assert.equal(suggestEmail("kim@hotmial.com"), "kim@hotmail.com");
-  assert.equal(suggestEmail("kim@hotmail.con"), "kim@hotmail.com");
-  assert.equal(suggestEmail("kim@outlook.con"), "kim@outlook.com");
-  assert.equal(suggestEmail("kim@yaho.com"), "kim@yahoo.com");
-  assert.equal(suggestEmail("kim@icloud.con"), "kim@icloud.com");
-  assert.equal(suggestEmail("kim@gmail.com"), null);
-  assert.equal(suggestEmail("kim@example.com"), null);
+test("nearby provider domains are suggested and real domains are left alone", () => {
+  const suggest = [
+    ["kimherlin@gamil.com", "kimherlin@gmail.com"],
+    ["kim@gmial.com", "kim@gmail.com"],
+    ["kim@gmai.com", "kim@gmail.com"],
+    ["kim@gmail.con", "kim@gmail.com"],
+    ["kim@gmaill.com", "kim@gmail.com"],
+    ["kim@gnail.com", "kim@gmail.com"],
+    ["kim@hotmial.com", "kim@hotmail.com"],
+    ["kim@hotmail.con", "kim@hotmail.com"],
+    ["kim@outlok.com", "kim@outlook.com"],
+    ["kim@yaho.com", "kim@yahoo.com"],
+    ["kim@icoud.com", "kim@icloud.com"],
+    ["kim@telia.cm", "kim@telia.com"],
+  ] as const;
+  for (const [input, expected] of suggest) {
+    assert.equal(suggestEmail(input), expected, input);
+  }
+  for (const keep of ["kim@gmail.com", "kim@hotmail.com", "anna@foretaget.se", "anna@tvatteriet.se", "kim@example.com", "kim@kemkvitto.se"]) {
+    assert.equal(suggestEmail(keep), null, keep);
+  }
   assert.equal(isValidCustomerEmail("kim@gmial.com"), true);
 });
 
