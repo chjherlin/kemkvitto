@@ -11,7 +11,8 @@ export interface ReceiptSaveInput {
   customerPhone?: string | null;
   customerEmail?: string | null;
   amountTotal?: number | null;
-  services?: string[] | null;
+  /** `["pressning"]` or `[{ key, qty }]`. The column is jsonb. */
+  services?: unknown;
 }
 
 /** Every field the receipt form collects. Nothing here is optional at insert time. */

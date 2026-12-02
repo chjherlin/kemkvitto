@@ -9,6 +9,8 @@ import GarmentGrid, { type GarmentEntry } from "@/components/GarmentGrid";
 import OrderSummary, { type OrderItem, type ServiceLine } from "@/components/OrderSummary";
 import DateStepper, { getDefaultDeliveryDate } from "@/components/DateStepper";
 import CustomerSearch from "@/components/CustomerSearch";
+import ServiceCounters from "@/components/ServiceCounters";
+import TypoConfirm from "@/components/TypoConfirm";
 import BottomBar from "@/components/BottomBar";
 import KemkvittoLogo from "@/components/KemkvittoLogo";
 import AppMenu from "@/components/AppMenu";
@@ -17,9 +19,17 @@ import { useI18n } from "@/lib/i18n";
 import { pricesEnabled } from "@/lib/prices";
 import { formatReceiptNumber, parseReceiptCounter } from "@/lib/receipt-number";
 import { DEFAULT_BRAND, brandTheme } from "@/lib/brand";
-import { formatLaundryMoney, garmentUnitPrice } from "@/lib/laundry-defaults";
+import { garmentUnitPrice } from "@/lib/laundry-defaults";
 import { jost } from "@/lib/fonts";
-import { isValidCustomerEmail, showCreatedReceipt } from "@/lib/email-address";
+import { isValidCustomerEmail, showCreatedReceipt, suggestEmail } from "@/lib/email-address";
+import {
+  formatServiceCount,
+  serviceLineTotal,
+  servicePriceKey,
+  servicesForStorage,
+  type ServiceCount,
+} from "@/lib/service-counts";
+import { applyTypoChoice, typoPrompt, type TypoPrompt } from "@/lib/typo-confirm";
 
 const SUCCESS_RETURN_MS = 4000;
 
@@ -38,7 +48,10 @@ export default function NewReceiptPage() {
   const [specialNumber, setSpecialNumber] = useState<string>("");
 
   const [garments, setGarments] = useState<Record<string, GarmentEntry>>({});
-  const [services, setServices] = useState<string[]>([]);
+  const [services, setServices] = useState<ServiceCount[]>([]);
+  const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(() => new Set());
+  const [sentAnyway, setSentAnyway] = useState<Set<string>>(() => new Set());
+  const [typoAsk, setTypoAsk] = useState<TypoPrompt | null>(null);
   const [dropOffDate, setDropOffDate] = useState(todayISO());
   const [deliveryDate, setDeliveryDate] = useState(getDefaultDeliveryDate());
   const [comment, setComment] = useState("");
@@ -105,11 +118,11 @@ export default function NewReceiptPage() {
   const garmentCount = orderItems.reduce((s, i) => s + i.qty, 0);
   const garmentTotal = orderItems.reduce((s, i) => s + i.qty * i.unitPrice, 0);
   const serviceLines: ServiceLine[] = useMemo(() => {
-    const svcNameMap: Record<string, string> = { pressning: "Pressning", starkning: "Stärkning", vikning: "Vikning", express: "Express" };
-    return services.map((svc) => {
-      const name = svcNameMap[svc] || svc;
-      return { key: svc, label: t(`service.${svc}` as Parameters<typeof t>[0]), price: priceList[name] ?? 0 };
-    });
+    return services.map((line) => ({
+      key: line.key,
+      label: formatServiceCount(t(`service.${line.key}`), line.qty),
+      price: serviceLineTotal(line.qty, priceList[servicePriceKey(line.key)] ?? 0),
+    }));
   }, [services, priceList, t]);
   const serviceTotal = serviceLines.reduce((s, l) => s + l.price, 0);
   const grandTotal = garmentTotal + serviceTotal;
@@ -142,7 +155,46 @@ export default function NewReceiptPage() {
     ? specialNumber
     : formatReceiptNumber(parseReceiptCounter(numberDraft));
 
-  async function handleSubmit() {
+  function beginSubmit() {
+    if (typoAsk) return;
+    const prompt = typoPrompt({
+      email: customerEmail,
+      suggestion: suggestEmail(customerEmail),
+      dismissed: dismissedSuggestions,
+      sentAnyway,
+    });
+    if (prompt) {
+      setTypoAsk(prompt);
+      return;
+    }
+    void handleSubmit(customerEmail);
+  }
+
+  function dismissSuggestion() {
+    const key = customerEmail.trim().toLowerCase();
+    if (!key) return;
+    setDismissedSuggestions((prev) => new Set(prev).add(key));
+  }
+
+  function useSuggestedAddress() {
+    if (!typoAsk) return;
+    const choice = applyTypoChoice("use", typoAsk);
+    setCustomerEmail(choice.email);
+    setTypoAsk(null);
+    void handleSubmit(choice.email);
+  }
+
+  function sendTypedAddress() {
+    if (!typoAsk) return;
+    const choice = applyTypoChoice("anyway", typoAsk);
+    if (choice.rememberAnyway) {
+      setSentAnyway((prev) => new Set(prev).add(choice.rememberAnyway as string));
+    }
+    setTypoAsk(null);
+    void handleSubmit(choice.email);
+  }
+
+  async function handleSubmit(email = customerEmail) {
     if (Object.keys(garments).length === 0 || !deliveryDate) return;
     setSubmitting(true);
     setSubmitError("");
@@ -163,9 +215,9 @@ export default function NewReceiptPage() {
           comment,
           customerName: null,
           customerPhone: null,
-          customerEmail,
+          customerEmail: email,
           amountTotal: grandTotal * 100,
-          services,
+          services: servicesForStorage(services),
         }),
       });
 
@@ -190,7 +242,7 @@ export default function NewReceiptPage() {
         receiptNum: effectiveReceiptNumber,
         emailSent: true,
         emailAttempted: true,
-        email: customerEmail.trim(),
+        email: email.trim(),
       });
     } catch (err) {
       setSubmitError(`Nätverksfel: ${err instanceof Error ? err.message : "okänt"}`);
@@ -296,7 +348,7 @@ export default function NewReceiptPage() {
       </header>
 
       {/* ═══ TWO-PANEL LAYOUT ═══ */}
-      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+      <form onSubmit={(e) => { e.preventDefault(); beginSubmit(); }}>
         <div className="pos-layout">
           {/* LEFT PANEL */}
           <div className="pos-left" style={{ background: theme.tint }}>
@@ -313,42 +365,14 @@ export default function NewReceiptPage() {
               />
             </div>
 
-            {/* Services — compact horizontal strip */}
-            <div className="pos-services-strip">
-              {([
-                { key: "pressning", priceKey: "Pressning" },
-                { key: "starkning", priceKey: "Stärkning" },
-                { key: "vikning", priceKey: "Vikning" },
-                { key: "express", priceKey: "Express" },
-              ] as const).map((svc) => {
-                const active = services.includes(svc.key);
-                const price = priceList[svc.priceKey] ?? 0;
-                return (
-                  <button
-                    key={svc.key}
-                    type="button"
-                    onClick={() => {
-                      if (active) setServices(services.filter((s) => s !== svc.key));
-                      else setServices([...services, svc.key]);
-                    }}
-                    className="pos-service-chip"
-                    style={{
-                      borderColor: active ? brandColor : "var(--border)",
-                      backgroundColor: active
-                        ? `color-mix(in srgb, ${brandColor} 12%, white)`
-                        : "var(--bg-card)",
-                      color: active ? brandColor : "var(--text-muted)",
-                    }}
-                  >
-                    {active && <span className="pos-service-check">✓</span>}
-                    <span>{t(`service.${svc.key}` as Parameters<typeof t>[0])}</span>
-                    {showPrices && price > 0 && (
-                      <span className="pos-service-price">{formatLaundryMoney(price, countryCode)}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <ServiceCounters
+              lines={services}
+              onChange={setServices}
+              priceList={priceList}
+              brandColor={brandColor}
+              countryCode={countryCode}
+              showPrices={showPrices}
+            />
 
             {/* Dates — inline row */}
             <div className="pos-dates-row">
@@ -511,6 +535,9 @@ export default function NewReceiptPage() {
               <CustomerSearch
                 email={customerEmail}
                 onEmailChange={setCustomerEmail}
+                brandColor={brandColor}
+                suggestionDismissed={dismissedSuggestions.has(customerEmail.trim().toLowerCase())}
+                onDismissSuggestion={dismissSuggestion}
               />
             </div>
 
@@ -561,10 +588,19 @@ export default function NewReceiptPage() {
           customerName={customerEmail}
           customerEmail={customerEmail}
           countryCode={countryCode}
-          onSubmit={handleSubmit}
+          onSubmit={beginSubmit}
           showPrices={showPrices}
         />
       </form>
+      {typoAsk && (
+        <TypoConfirm
+          suggestion={typoAsk.suggestion}
+          brandColor={brandColor}
+          onUse={useSuggestedAddress}
+          onAnyway={sendTypedAddress}
+          onClose={() => setTypoAsk(null)}
+        />
+      )}
     </div>
   );
 }

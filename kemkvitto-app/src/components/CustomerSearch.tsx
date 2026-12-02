@@ -11,9 +11,18 @@ interface CustomerHit {
 interface CustomerSearchProps {
   email: string;
   onEmailChange: (email: string) => void;
+  brandColor?: string;
+  suggestionDismissed?: boolean;
+  onDismissSuggestion?: () => void;
 }
 
-export default function CustomerSearch({ email, onEmailChange }: CustomerSearchProps) {
+export default function CustomerSearch({
+  email,
+  onEmailChange,
+  brandColor,
+  suggestionDismissed,
+  onDismissSuggestion,
+}: CustomerSearchProps) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CustomerHit[]>([]);
@@ -97,7 +106,13 @@ export default function CustomerSearch({ email, onEmailChange }: CustomerSearchP
           className="pos-input"
           style={{ width: "100%", minHeight: "56px" }}
         />
-        <EmailSuggestion value={email} onPick={onEmailChange} />
+        <EmailSuggestion
+          value={email}
+          onPick={onEmailChange}
+          brandColor={brandColor}
+          dismissed={suggestionDismissed}
+          onDismiss={onDismissSuggestion}
+        />
       </div>
     </div>
   );

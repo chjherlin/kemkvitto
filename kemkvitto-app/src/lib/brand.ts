@@ -134,6 +134,22 @@ export function onBrand(c: string): string {
   return contrast(h2r(c), [255, 255, 255]) >= contrast(h2r(c), [28, 25, 23]) ? INK_LIGHT : INK_DARK;
 }
 
+/**
+ * Plate behind "Did you mean …?". Rose by default. Cyan when the laundry
+ * colour itself sits between hue 330° and 20°, so the warning is not the same colour as the brand.
+ */
+export function emailSuggestionTone(brandHex: string | null | undefined): {
+  background: string;
+  foreground: string;
+} {
+  const hashed = brandHex && /^#[0-9a-fA-F]{6}$/.test(brandHex) ? brandHex : DEFAULT_BRAND;
+  const hue = toHsl(h2r(hashed))[0];
+  // 0.001 covers a hue that round-trips to 20.000000000000007.
+  const warm = hue >= 330 || hue <= 20.001;
+  const background = hex(fromHsl(warm ? 195 : 350, warm ? 0.7 : 0.8, warm ? 0.92 : 0.94));
+  return { background, foreground: INK_DARK };
+}
+
 export function tint(c: string): string {
   return "rgb(" + h2r(c).map((v) => Math.round(v * 0.28 + 255 * 0.72)).join(",") + ")";
 }
