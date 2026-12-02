@@ -1,0 +1,107 @@
+"use client";
+
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
+import { INK_DARK, INK_LIGHT, onBrand } from "@/lib/brand";
+import { jost } from "@/lib/fonts";
+import { useI18n } from "@/lib/i18n";
+
+export default function TypoConfirm({
+  suggestion,
+  brandColor,
+  onUse,
+  onAnyway,
+  onClose,
+}: {
+  suggestion: string;
+  brandColor: string;
+  onUse: () => void;
+  onAnyway: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      role="presentation"
+      onClick={onClose}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 90,
+        background: "color-mix(in srgb, var(--text) 35%, transparent)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "1rem",
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="typo-title"
+        onClick={(event) => event.stopPropagation()}
+        style={{
+          width: "min(24rem, 100%)",
+          background: INK_LIGHT,
+          color: INK_DARK,
+          borderRadius: "0.75rem",
+          padding: "1.25rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "0.75rem",
+        }}
+      >
+        <h2 id="typo-title" style={{ margin: 0, fontFamily: jost.style.fontFamily, fontSize: "22px", fontWeight: 700 }}>
+          {t("typo.title")}
+        </h2>
+        <p style={{ margin: 0, fontSize: "16px", lineHeight: 1.45 }}>
+          {t("typo.body")} {suggestion}?
+        </p>
+        <button
+          type="button"
+          onClick={onUse}
+          style={{
+            minHeight: "56px",
+            padding: "0.5rem 1rem",
+            borderRadius: "0.75rem",
+            border: "none",
+            background: brandColor,
+            color: onBrand(brandColor),
+            fontSize: "16px",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          {t("typo.use")} {suggestion}
+        </button>
+        <button
+          type="button"
+          onClick={onAnyway}
+          style={{
+            minHeight: "56px",
+            padding: "0.5rem 1rem",
+            borderRadius: "0.75rem",
+            border: "2px solid var(--border)",
+            background: INK_LIGHT,
+            color: INK_DARK,
+            fontSize: "16px",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          {t("typo.anyway")}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}

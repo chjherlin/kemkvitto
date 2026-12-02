@@ -55,6 +55,11 @@ const translations = {
   "receipts.noEmailReminder": { sv: "Ingen e-post, ingen påminnelse", en: "No email, no reminder", da: "Ingen e-mail, ingen påmindelse", no: "Ingen e-post, ingen påminnelse" },
   "receipts.resend": { sv: "Skicka kvittot igen", en: "Send the receipt again", da: "Send kvitteringen igen", no: "Send kvitteringen igjen" },
   "email.didYouMean": { sv: "Menade du", en: "Did you mean", da: "Mente du", no: "Mente du" },
+  "email.dismissSuggestion": { sv: "Avfärda förslag", en: "Dismiss suggestion", da: "Afvis forslag", no: "Avvis forslag" },
+  "typo.title": { sv: "Är du säker?", en: "Are you sure?", da: "Er du sikker?", no: "Er du sikker?" },
+  "typo.body": { sv: "Adressen kan vara felstavad. Menade du", en: "The address may be misspelled. Did you mean", da: "Adressen kan være stavet forkert. Mente du", no: "Adressen kan være feilstavet. Mente du" },
+  "typo.use": { sv: "Använd", en: "Use", da: "Brug", no: "Bruk" },
+  "typo.anyway": { sv: "Skicka ändå", en: "Send anyway", da: "Send alligevel", no: "Send likevel" },
   "receipts.edit": { sv: "Ändra", en: "Edit", da: "Ret", no: "Endre" },
   "receipts.newReceipt": { sv: "+ Nytt kvitto", en: "+ New receipt", da: "+ Ny kvittering", no: "+ Ny kvittering" },
 
@@ -254,7 +259,7 @@ const translations = {
   "service.express": { sv: "Express", en: "Express", da: "Express", no: "Express" },
 
   "landing.pill": { sv: "För kemtvätt och tvätteri", en: "For dry cleaners and laundries", da: "Til renseri og vaskeri", no: "For renseri og vaskeri" },
-  "landing.headingBefore": { sv: "Kvitto på papper – ", en: "A paper receipt – ", da: "Kvittering på papir – ", no: "Kvittering på papir – " },
+  "landing.headingBefore": { sv: "Ert kvitto på papper – ", en: "Your paper receipt – ", da: "Jeres kvittering på papir – ", no: "Deres kvittering på papir – " },
   "landing.headingAnd": { sv: "och", en: "and", da: "og", no: "og" },
   "landing.headingAfter": {
     sv: " i mejl till kunden. Nu med unikt kvittosekvensverktyg.",
@@ -355,6 +360,10 @@ const garmentNames: Record<string, Record<Locale, string>> = {
   "Skjorta": { sv: "Skjorta", en: "Shirt", da: "Skjorte", no: "Skjorte" },
   "5 Skjortor": { sv: "5 Skjortor", en: "5 shirts", da: "5 skjorter", no: "5 skjorter" },
   "10 Skjortor": { sv: "10 Skjortor", en: "10 shirts", da: "10 skjorter", no: "10 skjorter" },
+  "5 Skjortor galge": { sv: "5 Skjortor galge", en: "5 shirts on hangers", da: "5 skjorter på bøjle", no: "5 skjorter på henger" },
+  "10 Skjortor galge": { sv: "10 Skjortor galge", en: "10 shirts on hangers", da: "10 skjorter på bøjle", no: "10 skjorter på henger" },
+  "5 Skjortor vikta": { sv: "5 Skjortor vikta", en: "5 shirts folded", da: "5 skjorter foldet", no: "5 skjorter brettet" },
+  "10 Skjortor vikta": { sv: "10 Skjortor vikta", en: "10 shirts folded", da: "10 skjorter foldet", no: "10 skjorter brettet" },
   "Mocka": { sv: "Mocka", en: "Suede", da: "Ruskind", no: "Semsket" },
   "Slips": { sv: "Slips", en: "Tie", da: "Slips", no: "Slips" },
   "Jumper": { sv: "Jumper", en: "Jumper", da: "Jumper", no: "Jumper" },

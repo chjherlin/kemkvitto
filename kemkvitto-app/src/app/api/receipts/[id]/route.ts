@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase";
 import { sendReceiptEmail, sendDateUpdateEmail } from "@/lib/email";
 import { loadMailWasher } from "@/lib/mail-washer";
 import { receiptEmailRejection } from "@/lib/email-address";
+import { serviceQuantityRejection, servicesForStorage } from "@/lib/service-counts";
 
 export async function PATCH(
   request: Request,
@@ -38,13 +39,19 @@ export async function PATCH(
     return NextResponse.json({ error: emailError.error }, { status: emailError.status });
   }
 
+  const serviceError = serviceQuantityRejection(services);
+  if (serviceError) {
+    return NextResponse.json({ error: serviceError.error }, { status: serviceError.status });
+  }
+  const storedServices = servicesForStorage(services);
+
   const dateChanged = deliveryDate && deliveryDate !== existing.delivery_date;
 
   const { error: updateError } = await supabase
     .from("receipts")
     .update({
       garments,
-      services: services ?? [],
+      services: storedServices,
       delivery_date: deliveryDate,
       customer_name: customerName || null,
       customer_email: customerEmail || "",
@@ -79,7 +86,7 @@ export async function PATCH(
         customer_name: customerName || null,
         comment: comment || null,
         amount_total: amountTotal ?? 0,
-        services: services ?? [],
+        services: storedServices,
       };
 
       if (dateChanged) {

@@ -38,7 +38,8 @@ export interface RenderMailInput {
   total: number;
   showPrices: boolean;
   comment?: string | null;
-  services?: string[] | null;
+  /** A string is one of that service. An object carries a quantity and an optional unit price. */
+  services?: Array<string | { key: string; qty?: number; unitPrice?: number }> | null;
   theme: MailTheme;
   logoSrc: string;
   /** Supplied by the sender from the shared laundry currency table. */
@@ -227,6 +228,28 @@ export function mailSubject(input: RenderMailInput): string {
   return copy.subjectReceipt(input.receiptNumber, name);
 }
 
+function serviceEntries(
+  raw: RenderMailInput["services"],
+): { key: string; qty: number; unitPrice: number }[] {
+  if (!raw) return [];
+  const entries: { key: string; qty: number; unitPrice: number }[] = [];
+  for (const item of raw) {
+    if (typeof item === "string") {
+      entries.push({ key: item, qty: 1, unitPrice: 0 });
+      continue;
+    }
+    if (!item || typeof item.key !== "string") continue;
+    const qty = item.qty == null ? 1 : item.qty;
+    if (!Number.isInteger(qty) || qty < 1) continue;
+    entries.push({
+      key: item.key,
+      qty,
+      unitPrice: typeof item.unitPrice === "number" ? item.unitPrice : 0,
+    });
+  }
+  return entries;
+}
+
 function messageBox(copy: Copy, input: RenderMailInput, ink: string): string {
   if (input.kind === "ready") {
     return `<p style="margin:0;color:${ink};font-size:16px;font-weight:700;">${escapeHtml(copy.readyBold)}</p>
@@ -253,9 +276,12 @@ export function renderMailHtml(input: RenderMailInput): string {
     ? `${escapeHtml(copy.reminderWord)} · ${escapeHtml(copy.receiptWord)}`
     : escapeHtml(copy.receiptWord);
   const name = (input.customerName || "").trim();
-  const serviceLabels = (input.services || [])
-    .map((key) => copy.serviceName[key] || key)
-    .filter(Boolean);
+  const serviceLabels = serviceEntries(input.services).map((entry) => {
+    const name = copy.serviceName[entry.key] || entry.key;
+    const label = entry.qty <= 1 ? name : `${name} × ${entry.qty}`;
+    if (!input.showPrices || entry.unitPrice <= 0) return label;
+    return `${label} ${money(entry.qty * entry.unitPrice, input.formatMoney)}`;
+  });
   const rows = input.lines.map((line) => {
     const lineTotal = line.qty * line.unitPrice;
     const priceCells = input.showPrices && !line.hidePrice

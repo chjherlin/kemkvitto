@@ -15,6 +15,15 @@ import { DEFAULT_BRAND, INK_DARK, INK_LIGHT, PALETTE, brandTheme, onBrand } from
 import { formatReminderDate, garmentSummary, isPromisedDatePast, utcTodayISO } from "@/lib/reminder-list";
 import { figtree, jost, mono } from "@/lib/fonts";
 import EmailSuggestion from "@/components/EmailSuggestion";
+import ServiceCounters from "@/components/ServiceCounters";
+import {
+  describeServiceLines,
+  readServices,
+  serviceLineTotal,
+  servicePriceKey,
+  writeServices,
+  type ServiceCount,
+} from "@/lib/service-counts";
 import { isValidCustomerEmail, reminderControl } from "@/lib/email-address";
 import { normalizeCustomerEmail } from "@/lib/customer-email";
 const SENT_GREEN = brandTheme(PALETTE.find((c) => c.id === "green")!.hex).bar;
@@ -35,7 +44,7 @@ interface Receipt {
   created_at: string;
   amount_total: number;
   paid?: boolean;
-  services?: string[];
+  services?: unknown;
   reminder_sent_at?: string | null;
 }
 
@@ -64,7 +73,10 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
     }
     return g;
   });
-  const [services, setServices] = useState<string[]>(receipt.services ?? []);
+  const [services, setServices] = useState<ServiceCount[]>(() => {
+    const parsed = readServices(receipt.services);
+    return parsed.ok ? parsed.lines : [];
+  });
   const [deliveryDate, setDeliveryDate] = useState(receipt.delivery_date);
   const [customerName, setCustomerName] = useState(receipt.customer_name ?? "");
   const [customerEmail, setCustomerEmail] = useState(receipt.customer_email ?? "");
@@ -80,11 +92,8 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
   const emailChanged = isValidCustomerEmail(customerEmail)
     && normalizeCustomerEmail(customerEmail) !== normalizeCustomerEmail(savedEmail);
 
-  const serviceKeys = ["pressning", "starkning", "vikning", "express"] as const;
-  const svcNameMap: Record<string, string> = { pressning: "Pressning", starkning: "Stärkning", vikning: "Vikning", express: "Express" };
-
   const grandTotal = Object.entries(garments).reduce((sum, [name, qty]) => sum + qty * garmentUnitPrice(name, priceList), 0)
-    + services.reduce((sum, svc) => sum + (priceList[svcNameMap[svc] ?? ""] ?? 0), 0);
+    + services.reduce((sum, line) => sum + serviceLineTotal(line.qty, priceList[servicePriceKey(line.key)] ?? 0), 0);
 
   function setQty(name: string, qty: number) {
     if (qty <= 0) {
@@ -107,7 +116,7 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
     for (const [k, qty] of Object.entries(garments)) {
       garmentsOut[k] = { qty };
     }
-    const ok = await onSave({ garments: garmentsOut as unknown as Record<string, number>, services, delivery_date: deliveryDate, customer_name: customerName, customer_email: customerEmail, comment, amount_total: grandTotal * 100 });
+    const ok = await onSave({ garments: garmentsOut as unknown as Record<string, number>, services: writeServices(services), delivery_date: deliveryDate, customer_name: customerName, customer_email: customerEmail, comment, amount_total: grandTotal * 100 });
     if (!ok) setSaveError("Kunde inte spara. Försök igen.");
     setSaving(false);
   }
@@ -192,35 +201,16 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
           </div>
         </div>
 
-        {/* Services */}
         <div style={{ marginBottom: "1rem" }}>
           <div style={{ fontSize: "16px", fontWeight: 700, marginBottom: "0.375rem" }}>{t("receipt.services")}</div>
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", minWidth: 0 }}>
-            {serviceKeys.map((svc) => {
-              const active = services.includes(svc);
-              return (
-                <button
-                  key={svc}
-                  type="button"
-                  onClick={() => setServices(active ? services.filter(s => s !== svc) : [...services, svc])}
-                  style={{
-                    padding: "0.5rem 0.75rem",
-                    borderRadius: "0.5rem",
-                    border: `2px solid ${active ? brandColor : "var(--border)"}`,
-                    backgroundColor: active ? `color-mix(in srgb, ${brandColor} 12%, white)` : "var(--bg-card)",
-                    color: active ? brandColor : "var(--text-muted)",
-                    fontWeight: 600,
-                    fontSize: "16px",
-                    minHeight: 44,
-                    cursor: "pointer",
-                  }}
-                >
-                  {active && "✓ "}{t(`service.${svc}` as Parameters<typeof t>[0])}
-                  {showPrices && priceList[svcNameMap[svc]] ? ` ${formatLaundryMoney(priceList[svcNameMap[svc]], countryCode)}` : ""}
-                </button>
-              );
-            })}
-          </div>
+          <ServiceCounters
+            lines={services}
+            onChange={setServices}
+            priceList={priceList}
+            brandColor={brandColor}
+            countryCode={countryCode}
+            showPrices={showPrices}
+          />
         </div>
 
         {/* Delivery date */}
@@ -255,7 +245,7 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
               className="pos-input"
               style={{ width: "100%" }}
             />
-            <EmailSuggestion value={customerEmail} onPick={setCustomerEmail} />
+            <EmailSuggestion value={customerEmail} onPick={setCustomerEmail} brandColor={brandColor} />
             {emailChanged && (
               <button
                 type="button"
@@ -551,6 +541,15 @@ export default function ReceiptsPage() {
             {sorted.map((r) => {
               const who = (r.customer_email || "").trim() || "—";
               const garments = garmentSummary(r.garments, tGarment);
+              const serviceText = describeServiceLines(
+                r.services,
+                (key) => t(`service.${key}`),
+                (key, qty) => {
+                  if (!showPrices) return null;
+                  const total = serviceLineTotal(qty, priceList[servicePriceKey(key)] ?? 0);
+                  return total > 0 ? formatLaundryMoney(total, countryCode) : null;
+                },
+              ).join(", ");
               const past = isPromisedDatePast(r.delivery_date, today);
               const sentAt = r.reminder_sent_at;
               return (
@@ -576,6 +575,9 @@ export default function ReceiptsPage() {
                       {t("receipts.shouldBeReady")}{" "}
                       <span style={{ fontFamily: mono.style.fontFamily, fontWeight: 700 }}>{r.delivery_date}</span>
                     </p>
+                    {serviceText && (
+                      <p className="mt-1 text-base" style={{ color: INK_DARK }}>{serviceText}</p>
+                    )}
                     {sentAt && (
                       <p className="mt-1 text-base font-semibold" style={{ color: SENT_GREEN }}>
                         ✓ {t("receipts.reminderSent")} {formatReminderDate(sentAt, locale)}
