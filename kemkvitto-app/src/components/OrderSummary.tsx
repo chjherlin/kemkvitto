@@ -39,10 +39,11 @@ function OrderSummary({
 }: OrderSummaryProps) {
   const { t, tGarment } = useI18n();
 
-  if (items.length === 0) {
+  const pricedServices = serviceLines?.filter((line) => line.label) ?? [];
+  if (items.length === 0 && pricedServices.length === 0) {
     return (
       <div className="pos-order-empty">
-        <span style={{ color: "var(--text-light)", fontSize: "0.875rem" }}>
+        <span style={{ color: "var(--text-light)", fontSize: "16px" }}>
           {t("order.empty")}
         </span>
       </div>
@@ -105,15 +106,15 @@ function OrderSummary({
       })}
 
       {/* Service lines */}
-      {serviceLines && serviceLines.length > 0 && (
+      {pricedServices.length > 0 && (
         <div style={{ borderTop: "1px dashed var(--border)", paddingTop: "0.375rem" }}>
-          {serviceLines.map((svc) => (
+          {pricedServices.map((svc) => (
             <div key={svc.key} className="pos-order-line">
-              <span className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
+              <span className="font-medium" style={{ color: "var(--text-muted)", fontSize: "16px" }}>
                 {svc.label}
               </span>
               {showPrices && (
-                <span className="font-receipt text-xs font-medium" style={{ color: "var(--text-muted)" }}>
+                <span className="font-receipt font-medium" style={{ color: "var(--text-muted)", fontSize: "16px" }}>
                   {svc.price > 0 ? formatLaundryMoney(svc.price, countryCode) : "—"}
                 </span>
               )}

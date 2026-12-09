@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n";
+import { countCalendarDays } from "@/lib/calendar-days";
 
 const WEEKDAYS: Record<string, string[]> = {
   sv: ["sön", "mån", "tis", "ons", "tors", "fre", "lör"],
@@ -36,20 +37,6 @@ function weekdayName(dateStr: string, locale: string): string {
   if (!dateStr) return "";
   const d = parseDate(dateStr);
   return WEEKDAYS[locale][d.getDay()];
-}
-
-function countBusinessDays(from: string, to: string): number {
-  if (!from || !to) return 0;
-  const start = parseDate(from);
-  const end = parseDate(to);
-  let count = 0;
-  const current = new Date(start);
-  while (current < end) {
-    current.setDate(current.getDate() + 1);
-    const dow = current.getDay();
-    if (dow !== 0 && dow !== 6) count++;
-  }
-  return count;
 }
 
 interface DateStepperProps {
@@ -116,14 +103,14 @@ export default function DateStepper({
               </span>
               {fromDate && (
                 <span
-                  className="rounded-full px-1.5 py-0.5 text-xs font-bold"
+                  className="rounded-full px-1.5 py-0.5 font-bold"
                   style={{
                     backgroundColor: brandColor ? `color-mix(in srgb, ${brandColor} 15%, white)` : "var(--bg)",
                     color: brandColor || "var(--text-muted)",
-                    fontSize: "0.625rem",
+                    fontSize: "16px",
                   }}
                 >
-                  +{countBusinessDays(fromDate, value)}d
+                  +{countCalendarDays(fromDate, value)}d
                 </span>
               )}
             </>

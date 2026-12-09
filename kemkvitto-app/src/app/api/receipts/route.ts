@@ -7,6 +7,7 @@ import { loadMailWasher } from "@/lib/mail-washer";
 import { buildReceiptInsert } from "@/lib/receipt-insert";
 import { normalizeCustomerEmail } from "@/lib/customer-email";
 import { receiptEmailRejection, shouldSaveCustomer } from "@/lib/email-address";
+import { serviceQuantityRejection, servicesForStorage } from "@/lib/service-counts";
 import { saveCustomerByEmail } from "@/app/api/customers/route";
 import { formatReceiptNumber, parseReceiptCounter } from "@/lib/receipt-number";
 
@@ -34,6 +35,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: emailError.error }, { status: emailError.status });
   }
 
+  const serviceError = serviceQuantityRejection(services);
+  if (serviceError) {
+    return NextResponse.json({ error: serviceError.error }, { status: serviceError.status });
+  }
+  const storedServices = servicesForStorage(services);
+
   const supabase = createServiceClient();
 
   const storedReceiptNumber = oneTime
@@ -52,7 +59,7 @@ export async function POST(request: Request) {
     customerPhone,
     customerEmail,
     amountTotal,
-    services,
+    services: storedServices,
   });
 
   const { data, error } = await supabase
@@ -87,7 +94,7 @@ export async function POST(request: Request) {
       customer_name: customerName || null,
       customer_phone: customerPhone || null,
       drop_off_date: dropOffDate || null,
-      services: services ?? [],
+      services: storedServices,
     };
     await sendReceiptEmail(receiptForEmail, washer);
     emailSent = true;

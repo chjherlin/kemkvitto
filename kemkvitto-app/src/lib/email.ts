@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { formatLaundryMoney, garmentUnitPrice, isUnpricedGarment } from "./laundry-defaults";
+import { readServices, servicePriceKey } from "./service-counts";
 import { pricesEnabled } from "./prices";
 import { formatReceiptNumber } from "./receipt-number";
 import { DEFAULT_BRAND, INK_DARK, INK_LIGHT, PALETTE, brandTheme, tint } from "./brand";
@@ -30,7 +31,7 @@ interface Receipt {
   drop_off_date?: string | null;
   comment: string | null;
   amount_total?: number;
-  services?: string[];
+  services?: unknown;
 }
 
 export interface WasherInfo {
@@ -79,6 +80,16 @@ function mailTheme(brandColor: string): RenderMailInput["theme"] {
   };
 }
 
+function mailServices(raw: unknown, priceList: Record<string, number>) {
+  const parsed = readServices(raw);
+  if (!parsed.ok) return [];
+  return parsed.lines.map((line) => ({
+    key: line.key,
+    qty: line.qty,
+    unitPrice: priceList[servicePriceKey(line.key)] ?? 0,
+  }));
+}
+
 function render(
   kind: MailKind,
   receipt: Receipt,
@@ -106,7 +117,7 @@ function render(
     total,
     showPrices,
     comment: receipt.comment,
-    services: receipt.services,
+    services: mailServices(receipt.services, priceList),
     theme: mailTheme(washer?.brand_color || DEFAULT_BRAND),
     logoSrc: mailLogoUrl(),
     formatMoney: (amount) => formatLaundryMoney(amount, washer?.country_code),

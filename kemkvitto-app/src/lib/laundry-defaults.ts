@@ -72,14 +72,21 @@ export const ECB_REFERENCE = {
 const SWEDISH_PRICES: Record<string, number> = {
   "Rock": 250, "Kostym": 350, "Kavaj": 200, "Byxor": 150, "Kappa": 350,
   "Dräkt": 300, "Jacka": 250, "Kjol": 150, "Matta": 400,
-  "Klänning": 250, "Blus": 130, "Skjorta": 80, "5 Skjortor": 150, "10 Skjortor": 250,
+  "Klänning": 250, "Blus": 130, "Skjorta": 80,
+  "5 Skjortor galge": 150, "10 Skjortor galge": 250,
+  "5 Skjortor vikta": 175, "10 Skjortor vikta": 300,
   "Mocka": 500, "Slips": 80, "Gardin": 200, "Vittvätt": 100,
   "Pressning": 50, "Stärkning": 30, "Vikning": 20, "Express": 100,
 };
 
 const SHIRT = "Skjorta";
-const PACK_5 = "5 Skjortor";
-const PACK_10 = "10 Skjortor";
+/** Swedish package price, reset from the rounded shirt so every currency keeps the same ratio. */
+const SHIRT_PACKS: [string, number][] = [
+  ["5 Skjortor galge", 150],
+  ["10 Skjortor galge", 250],
+  ["5 Skjortor vikta", 175],
+  ["10 Skjortor vikta", 300],
+];
 
 type MoneyFormat = {
   symbol: string;
@@ -155,10 +162,9 @@ function derive(rule: LaundryPriceRule): Record<string, number> {
     prices[name] = roundHalfUp(sek * rule.perSek, rule.step);
   }
   const shirt = prices[SHIRT];
-  const ratio5 = SWEDISH_PRICES[PACK_5] / SWEDISH_PRICES[SHIRT];
-  const ratio10 = SWEDISH_PRICES[PACK_10] / SWEDISH_PRICES[SHIRT];
-  prices[PACK_5] = roundHalfUp(shirt * ratio5, rule.step);
-  prices[PACK_10] = roundHalfUp(shirt * ratio10, rule.step);
+  for (const [name, sek] of SHIRT_PACKS) {
+    prices[name] = roundHalfUp(shirt * (sek / SWEDISH_PRICES[SHIRT]), rule.step);
+  }
   return prices;
 }
 
@@ -204,7 +210,8 @@ export function formatLaundryMoney(amount: number, countryCode: string | null | 
 
 export const DEFAULT_GARMENTS = [
   "Rock", "Kostym", "Kavaj", "Byxor", "Kappa", "Dräkt", "Jacka", "Kjol",
-  "Matta", "Klänning", "Blus", "Skjorta", "5 Skjortor", "10 Skjortor",
+  "Matta", "Klänning", "Blus", "Skjorta",
+  "5 Skjortor galge", "10 Skjortor galge", "5 Skjortor vikta", "10 Skjortor vikta",
   "Mocka", "Slips", "Gardin", "Vittvätt",
 ];
 
