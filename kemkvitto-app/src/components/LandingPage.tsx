@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import KemkvittoLogo from "@/components/KemkvittoLogo";
 import LanguageToggle from "@/components/LanguageToggle";
+import HowItWorks from "@/components/HowItWorks";
+import { writeGuideSeen } from "@/lib/guide";
 import { useI18n } from "@/lib/i18n";
 import { PALETTE, STRENGTHS, applyStrength, brandTheme, type Strength } from "@/lib/brand";
 import { defaultLandingBrand, readBrandChoice, writeBrandChoice } from "@/lib/brand-choice";
@@ -29,6 +31,7 @@ export default function LandingPage({ detectedCountry }: { detectedCountry: stri
   const [loading, setLoading] = useState(false);
   const [justRegistered, setJustRegistered] = useState(false);
   const [brandHex, setBrandHex] = useState(defaultLandingBrand);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [chosenCountry, setChosenCountry] = useState<string | null>(null);
   const theme = brandTheme(brandHex);
   const strength: Strength = theme.strength ?? "strong";
@@ -113,6 +116,27 @@ export default function LandingPage({ detectedCountry }: { detectedCountry: stri
               {t("landing.headingAfter")}
             </h1>
             <p className="mt-4 text-lg" style={{ color: "#44403c" }}>{t("landing.lead")}</p>
+            <button
+              type="button"
+              onClick={() => {
+                writeGuideSeen(window.localStorage);
+                setGuideOpen(true);
+              }}
+              style={{
+                marginTop: "1rem",
+                minHeight: "56px",
+                padding: "0.5rem 1.25rem",
+                borderRadius: "0.75rem",
+                border: "none",
+                background: theme.brand,
+                color: theme.onBrand,
+                fontSize: "16px",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              {t("guide.open")}
+            </button>
             <ul className="mt-6 space-y-3">
               {checks.map((key) => (
                 <li key={key} className="flex items-start gap-3 text-base">
@@ -266,6 +290,14 @@ export default function LandingPage({ detectedCountry }: { detectedCountry: stri
           <Link href="/terms">{t("landing.terms")}</Link>
         </span>
       </footer>
+      <HowItWorks
+        open={guideOpen}
+        onClose={() => {
+          writeGuideSeen(window.localStorage);
+          setGuideOpen(false);
+        }}
+        brandColor={theme.brand}
+      />
     </div>
   );
 }

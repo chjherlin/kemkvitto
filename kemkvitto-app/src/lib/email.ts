@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { formatLaundryMoney, garmentUnitPrice, isUnpricedGarment } from "./laundry-defaults";
+import { omitsTotal } from "./receipt-total";
 import { readServices, servicePriceKey } from "./service-counts";
 import { pricesEnabled } from "./prices";
 import { formatReceiptNumber } from "./receipt-number";
@@ -99,9 +100,17 @@ function render(
   const priceList = washer?.price_list ?? {};
   const showPrices = pricesEnabled(priceList);
   const lines = parseGarmentLines(receipt.garments, priceList);
-  const total = receipt.amount_total
-    ? receipt.amount_total / 100
-    : calculateTotal(lines);
+  const services = mailServices(receipt.services, priceList);
+  const omitTotal = showPrices && omitsTotal([
+    ...lines.map((line) => ({ qty: line.qty, unitPrice: line.hidePrice ? 0 : line.unitPrice })),
+    ...services.map((line) => ({ qty: line.qty, unitPrice: line.unitPrice })),
+  ]);
+  const serviceSum = services.reduce((sum, line) => sum + line.qty * line.unitPrice, 0);
+  const total = omitTotal
+    ? 0
+    : (receipt.amount_total
+      ? receipt.amount_total / 100
+      : calculateTotal(lines) + serviceSum);
   const input: RenderMailInput = {
     kind,
     locale: washer?.locale,
@@ -116,8 +125,9 @@ function render(
     lines,
     total,
     showPrices,
+    omitTotal,
     comment: receipt.comment,
-    services: mailServices(receipt.services, priceList),
+    services,
     theme: mailTheme(washer?.brand_color || DEFAULT_BRAND),
     logoSrc: mailLogoUrl(),
     formatMoney: (amount) => formatLaundryMoney(amount, washer?.country_code),

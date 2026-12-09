@@ -37,6 +37,8 @@ export interface RenderMailInput {
   lines: MailLine[];
   total: number;
   showPrices: boolean;
+  /** A line has no price, so the total is replaced by a sentence. */
+  omitTotal?: boolean;
   comment?: string | null;
   /** A string is one of that service. An object carries a quantity and an optional unit price. */
   services?: Array<string | { key: string; qty?: number; unitPrice?: number }> | null;
@@ -65,6 +67,7 @@ interface Copy {
   price: string;
   sum: string;
   total: string;
+  priceByLaundry: string;
   footer: string;
   services: string;
   comment: string;
@@ -96,6 +99,7 @@ const COPY: Record<MailLocale, Copy> = {
     price: "Pris",
     sum: "Summa",
     total: "Totalt",
+    priceByLaundry: "Totalpris anges av tvätteriet",
     footer: "Kvittot skickas med",
     services: "Tjänster",
     comment: "Kommentar",
@@ -125,6 +129,7 @@ const COPY: Record<MailLocale, Copy> = {
     price: "Price",
     sum: "Sum",
     total: "Total",
+    priceByLaundry: "The total is set by the laundry",
     footer: "The receipt is sent with",
     services: "Services",
     comment: "Comment",
@@ -154,6 +159,7 @@ const COPY: Record<MailLocale, Copy> = {
     price: "Pris",
     sum: "Sum",
     total: "I alt",
+    priceByLaundry: "Totalprisen angives af vaskeriet",
     footer: "Kvitteringen sendes med",
     services: "Tjenester",
     comment: "Kommentar",
@@ -183,6 +189,7 @@ const COPY: Record<MailLocale, Copy> = {
     price: "Pris",
     sum: "Sum",
     total: "Totalt",
+    priceByLaundry: "Totalprisen angis av vaskeriet",
     footer: "Kvitteringen sendes med",
     services: "Tjenester",
     comment: "Kommentar",
@@ -284,7 +291,7 @@ export function renderMailHtml(input: RenderMailInput): string {
   });
   const rows = input.lines.map((line) => {
     const lineTotal = line.qty * line.unitPrice;
-    const priceCells = input.showPrices && !line.hidePrice
+    const priceCells = input.showPrices && !line.hidePrice && line.unitPrice > 0
       ? `<td style="padding:8px 0;text-align:right;color:${theme.muted};font-size:16px;font-family:${MONO};font-weight:700;">${escapeHtml(money(line.unitPrice, input.formatMoney))}</td>
          <td style="padding:8px 0;text-align:right;color:${theme.ink};font-size:16px;font-family:${MONO};font-weight:700;">${escapeHtml(money(lineTotal, input.formatMoney))}</td>`
       : "";
@@ -294,20 +301,24 @@ export function renderMailHtml(input: RenderMailInput): string {
       ${priceCells}
     </tr>`;
   }).join("");
-  const priceHeads = input.showPrices
+  const pricedLine = input.lines.some((line) => !line.hidePrice && line.unitPrice > 0)
+    || serviceEntries(input.services).some((entry) => entry.unitPrice > 0);
+  const priceHeads = input.showPrices && pricedLine
     ? `<td style="padding:4px 0 8px;text-align:right;color:${theme.muted};font-size:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">${escapeHtml(copy.price)}</td>
        <td style="padding:4px 0 8px;text-align:right;color:${theme.muted};font-size:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">${escapeHtml(copy.sum)}</td>`
     : "";
-  const totalRow = input.showPrices
-    ? `<tr><td style="padding:16px 28px 0;">
+  const totalRow = !input.showPrices
+    ? ""
+    : input.omitTotal
+      ? `<tr><td style="padding:16px 28px 0;color:${theme.ink};font-size:16px;font-weight:700;">${escapeHtml(copy.priceByLaundry)}</td></tr>`
+      : `<tr><td style="padding:16px 28px 0;">
         <table width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid ${theme.footer};">
           <tr>
             <td style="padding-top:14px;color:${theme.ink};font-size:16px;font-weight:700;">${escapeHtml(copy.total)}</td>
             <td style="padding-top:14px;text-align:right;color:${theme.ink};font-size:30px;font-family:${MONO};font-weight:700;letter-spacing:0.04em;">${escapeHtml(money(input.total, input.formatMoney))}</td>
           </tr>
         </table>
-      </td></tr>`
-    : "";
+      </td></tr>`;
   const services = serviceLabels.length
     ? `<tr><td style="padding:12px 28px 0;color:${theme.muted};font-size:16px;">${escapeHtml(copy.services)}: ${escapeHtml(serviceLabels.join(", "))}</td></tr>`
     : "";

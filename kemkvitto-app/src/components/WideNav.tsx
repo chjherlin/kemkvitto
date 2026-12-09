@@ -26,6 +26,13 @@ export default function WideNav({
   return (
     <nav className="wide-nav" aria-label={t("nav.menu")}>
       <LanguageToggle color={color} />
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("kemkvitto-open-guide"))}
+        style={{ color, background: "none", border: "none", cursor: "pointer", fontWeight: 600, fontSize: "16px", minHeight: "44px" }}
+      >
+        {t("guide.open")}
+      </button>
       {items.map((item) => {
         const here = current === item.key;
         return (
