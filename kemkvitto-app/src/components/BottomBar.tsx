@@ -14,6 +14,7 @@ interface BottomBarProps {
   customerEmail?: string;
   onSubmit: () => void;
   showPrices?: boolean;
+  omitTotal?: boolean;
   countryCode?: string | null;
 }
 
@@ -27,6 +28,7 @@ export default function BottomBar({
   customerEmail,
   onSubmit,
   showPrices = true,
+  omitTotal = false,
   countryCode = null,
 }: BottomBarProps) {
   const { t } = useI18n();
@@ -49,9 +51,14 @@ export default function BottomBar({
         )}
       </div>
       <div className="pos-bottom-right">
-        {showPrices && (
+        {showPrices && omitTotal && (
+          <p style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "var(--text)", maxWidth: "14rem" }}>
+            {t("price.byLaundry")}
+          </p>
+        )}
+        {showPrices && !omitTotal && (
           <div className="pos-bottom-total">
-            <span className="text-xs uppercase tracking-wider" style={{ color: "var(--text-light)" }}>
+            <span className="uppercase tracking-wider" style={{ color: "var(--text-light)", fontSize: "16px" }}>
               {t("order.total")}
             </span>
             <span className="font-receipt text-2xl font-bold" style={{ color: brandColor }}>

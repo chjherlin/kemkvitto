@@ -24,6 +24,7 @@ interface OrderSummaryProps {
   onQtyChange: (garment: string, qty: number) => void;
   serviceLines?: ServiceLine[];
   showPrices?: boolean;
+  omitTotal?: boolean;
   countryCode?: string | null;
 }
 
@@ -35,6 +36,7 @@ function OrderSummary({
   onQtyChange,
   serviceLines,
   showPrices = true,
+  omitTotal = false,
   countryCode = null,
 }: OrderSummaryProps) {
   const { t, tGarment } = useI18n();
@@ -82,7 +84,7 @@ function OrderSummary({
                   +
                 </button>
               </div>
-              <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>
+              <span className="font-semibold" style={{ color: "var(--text)", fontSize: "16px" }}>
                 {tGarment(item.garment)}
               </span>
             </div>
@@ -113,9 +115,9 @@ function OrderSummary({
               <span className="font-medium" style={{ color: "var(--text-muted)", fontSize: "16px" }}>
                 {svc.label}
               </span>
-              {showPrices && (
+              {showPrices && svc.price > 0 && (
                 <span className="font-receipt font-medium" style={{ color: "var(--text-muted)", fontSize: "16px" }}>
-                  {svc.price > 0 ? formatLaundryMoney(svc.price, countryCode) : "—"}
+                  {formatLaundryMoney(svc.price, countryCode)}
                 </span>
               )}
             </div>
@@ -124,10 +126,16 @@ function OrderSummary({
       )}
 
       {/* Totals */}
-      {showPrices && total > 0 && (
+      {showPrices && omitTotal && (
+        <div style={{ borderTop: "2px solid var(--border)", marginTop: "0.5rem", paddingTop: "0.625rem" }}>
+          <p style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "var(--text)" }}>{t("price.byLaundry")}</p>
+          <p style={{ margin: "0.25rem 0 0", fontSize: "16px", color: "var(--text-muted)" }}>{t("price.omittedHint")}</p>
+        </div>
+      )}
+      {showPrices && !omitTotal && total > 0 && (
         <div style={{ borderTop: "2px solid var(--border)", marginTop: "0.5rem", paddingTop: "0.625rem" }}>
           <div className="pos-order-line">
-            <span className="text-xs uppercase tracking-wider" style={{ color: "var(--text-light)" }}>{t("order.total")}</span>
+            <span className="uppercase tracking-wider" style={{ color: "var(--text-light)", fontSize: "16px" }}>{t("order.total")}</span>
             <span className="font-receipt text-lg font-bold" style={{ color: brandColor }}>
               {formatLaundryMoney(total, countryCode)}
             </span>

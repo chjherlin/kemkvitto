@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n";
 import { pricesEnabled } from "@/lib/prices";
 import { compareReceiptNumbersDesc, formatReceiptNumber } from "@/lib/receipt-number";
 import { formatLaundryMoney, garmentUnitPrice } from "@/lib/laundry-defaults";
+import { amountToStore, omitsTotal, type TotalLine } from "@/lib/receipt-total";
 import { DEFAULT_BRAND, INK_DARK, INK_LIGHT, PALETTE, brandTheme, onBrand } from "@/lib/brand";
 import { formatReminderDate, garmentSummary, isPromisedDatePast, utcTodayISO } from "@/lib/reminder-list";
 import { figtree, jost, mono } from "@/lib/fonts";
@@ -92,8 +93,14 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
   const emailChanged = isValidCustomerEmail(customerEmail)
     && normalizeCustomerEmail(customerEmail) !== normalizeCustomerEmail(savedEmail);
 
-  const grandTotal = Object.entries(garments).reduce((sum, [name, qty]) => sum + qty * garmentUnitPrice(name, priceList), 0)
-    + services.reduce((sum, line) => sum + serviceLineTotal(line.qty, priceList[servicePriceKey(line.key)] ?? 0), 0);
+  const totalLines: TotalLine[] = [
+    ...Object.entries(garments).map(([name, qty]) => ({ qty, unitPrice: garmentUnitPrice(name, priceList) })),
+    ...services.map((line) => ({ qty: line.qty, unitPrice: priceList[servicePriceKey(line.key)] ?? 0 })),
+  ];
+  const missingPrice = omitsTotal(totalLines);
+  const grandTotal = missingPrice
+    ? 0
+    : totalLines.reduce((sum, line) => sum + line.qty * line.unitPrice, 0);
 
   function setQty(name: string, qty: number) {
     if (qty <= 0) {
@@ -116,7 +123,7 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
     for (const [k, qty] of Object.entries(garments)) {
       garmentsOut[k] = { qty };
     }
-    const ok = await onSave({ garments: garmentsOut as unknown as Record<string, number>, services: writeServices(services), delivery_date: deliveryDate, customer_name: customerName, customer_email: customerEmail, comment, amount_total: grandTotal * 100 });
+    const ok = await onSave({ garments: garmentsOut as unknown as Record<string, number>, services: writeServices(services), delivery_date: deliveryDate, customer_name: customerName, customer_email: customerEmail, comment, amount_total: amountToStore(totalLines) });
     if (!ok) setSaveError("Kunde inte spara. Försök igen.");
     setSaving(false);
   }
@@ -298,9 +305,15 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
         </div>
 
         {/* Total */}
-        {showPrices && grandTotal > 0 && (
+        {showPrices && missingPrice && (
+          <div style={{ marginBottom: "1rem" }}>
+            <p style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>{t("price.byLaundry")}</p>
+            <p style={{ margin: "0.25rem 0 0", fontSize: "16px", color: "var(--text-muted)" }}>{t("price.omittedHint")}</p>
+          </div>
+        )}
+        {showPrices && !missingPrice && grandTotal > 0 && (
           <div style={{ marginBottom: "1rem", fontSize: "16px", color: "var(--text-muted)" }}>
-            Totalt: <span className="font-receipt" style={{ fontWeight: 700, fontSize: "1rem", color: brandColor }}>{formatLaundryMoney(grandTotal, countryCode)}</span>
+            {t("order.total")}: <span className="font-receipt" style={{ fontWeight: 700, fontSize: "1rem", color: brandColor }}>{formatLaundryMoney(grandTotal, countryCode)}</span>
           </div>
         )}
 
@@ -541,6 +554,15 @@ export default function ReceiptsPage() {
             {sorted.map((r) => {
               const who = (r.customer_email || "").trim() || "—";
               const garments = garmentSummary(r.garments, tGarment);
+              const parsedServices = readServices(r.services);
+              const cardLines: TotalLine[] = [
+                ...Object.entries(r.garments || {}).map(([name, val]) => ({ qty: getQty(val), unitPrice: garmentUnitPrice(name, priceList) })),
+                ...(parsedServices.ok ? parsedServices.lines : []).map((line) => ({
+                  qty: line.qty,
+                  unitPrice: priceList[servicePriceKey(line.key)] ?? 0,
+                })),
+              ];
+              const cardOmits = showPrices && omitsTotal(cardLines);
               const serviceText = describeServiceLines(
                 r.services,
                 (key) => t(`service.${key}`),
@@ -577,6 +599,9 @@ export default function ReceiptsPage() {
                     </p>
                     {serviceText && (
                       <p className="mt-1 text-base" style={{ color: INK_DARK }}>{serviceText}</p>
+                    )}
+                    {cardOmits && (
+                      <p className="mt-1 text-base" style={{ color: INK_DARK }}>{t("price.byLaundry")}</p>
                     )}
                     {sentAt && (
                       <p className="mt-1 text-base font-semibold" style={{ color: SENT_GREEN }}>

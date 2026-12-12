@@ -20,6 +20,7 @@ import { pricesEnabled } from "@/lib/prices";
 import { formatReceiptNumber, parseReceiptCounter } from "@/lib/receipt-number";
 import { DEFAULT_BRAND, brandTheme } from "@/lib/brand";
 import { garmentUnitPrice } from "@/lib/laundry-defaults";
+import { amountToStore, omitsTotal } from "@/lib/receipt-total";
 import { jost } from "@/lib/fonts";
 import { isValidCustomerEmail, showCreatedReceipt, suggestEmail } from "@/lib/email-address";
 import {
@@ -125,8 +126,14 @@ export default function NewReceiptPage() {
     }));
   }, [services, priceList, t]);
   const serviceTotal = serviceLines.reduce((s, l) => s + l.price, 0);
-  const grandTotal = garmentTotal + serviceTotal;
+  const totalLines = [
+    ...orderItems.map((item) => ({ qty: item.qty, unitPrice: item.unitPrice })),
+    ...services.map((line) => ({ qty: line.qty, unitPrice: priceList[servicePriceKey(line.key)] ?? 0 })),
+  ];
+  const missingPrice = omitsTotal(totalLines);
+  const grandTotal = missingPrice ? 0 : garmentTotal + serviceTotal;
   const showPrices = pricesEnabled(priceList);
+  const showOmission = showPrices && missingPrice;
 
   const handleRemove = useCallback((garment: string) => {
     setGarments((prev) => {
@@ -216,7 +223,7 @@ export default function NewReceiptPage() {
           customerName: null,
           customerPhone: null,
           customerEmail: email,
-          amountTotal: grandTotal * 100,
+          amountTotal: amountToStore(totalLines),
           services: servicesForStorage(services),
         }),
       });
@@ -552,6 +559,7 @@ export default function NewReceiptPage() {
                 onQtyChange={handleQtyChange}
                 serviceLines={serviceLines}
                 showPrices={showPrices}
+                omitTotal={showOmission}
                 countryCode={countryCode}
               />
             </div>
@@ -590,6 +598,7 @@ export default function NewReceiptPage() {
           countryCode={countryCode}
           onSubmit={beginSubmit}
           showPrices={showPrices}
+          omitTotal={showOmission}
         />
       </form>
       {typoAsk && (

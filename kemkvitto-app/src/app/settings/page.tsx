@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n";
 import { SHOW_PRICES_KEY, pricesEnabled } from "@/lib/prices";
 import { formatReceiptNumber, parseReceiptCounter } from "@/lib/receipt-number";
 import { currencyAffix, isUnpricedGarment } from "@/lib/laundry-defaults";
+import { priceFromField } from "@/lib/receipt-total";
 import { DEFAULT_BRAND, INK_DARK, INK_LIGHT, PALETTE, STRENGTHS, applyStrength, brandTheme, type Strength } from "@/lib/brand";
 import { cloneSettings, settingsAreDirty, type SettingsSnapshot } from "@/lib/settings-dirty";
 import { figtree, jost, mono } from "@/lib/fonts";
@@ -83,7 +84,7 @@ function ItemListEditor({
                   disabled={!item}
                   step="any"
                   className="w-24 rounded-lg border bg-white px-2 text-right text-base"
-                  style={{ borderColor: "#e7e5e4", fontFamily: mono.style.fontFamily, fontWeight: 700, minHeight: "48px", color: "#1c1917" }}
+                  style={{ borderColor: "var(--border)", fontFamily: mono.style.fontFamily, fontWeight: 700, minHeight: "56px", color: "var(--text)" }}
                   aria-label={item}
                 />
                 {money.position === "after" && (
@@ -304,13 +305,10 @@ export default function SettingsPage() {
   }
 
   function setPrice(garment: string, value: string) {
-    const num = parseFloat(value);
+    const num = priceFromField(value);
     const next = { ...priceList };
-    if (!num || num <= 0) {
-      delete next[garment];
-    } else {
-      next[garment] = num;
-    }
+    if (num == null) delete next[garment];
+    else next[garment] = num;
     setPriceList(next);
   }
 
@@ -519,7 +517,8 @@ export default function SettingsPage() {
             />
             <span>
               <span className="block text-base font-bold">{t("settings.usePrices")}</span>
-              <span className="mt-1 block text-base" style={{ color: "#44403c" }}>{t("settings.usePricesHint")}</span>
+              <span className="mt-1 block text-base" style={{ color: "var(--text-muted)" }}>{t("settings.usePricesHint")}</span>
+              <span className="mt-2 block text-base" style={{ color: "var(--text)" }}>{t("settings.exampleNote")}</span>
             </span>
           </label>
         </Card>

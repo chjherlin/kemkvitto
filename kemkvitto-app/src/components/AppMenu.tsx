@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { onBrand } from "@/lib/brand";
 import LanguageToggle from "@/components/LanguageToggle";
+import HowItWorks from "@/components/HowItWorks";
+import { readGuideSeen, shouldAutoOpen, writeGuideSeen } from "@/lib/guide";
 
 /**
  * Wide screens keep the page's own links. Narrow screens replace them with
@@ -22,8 +24,24 @@ export default function AppMenu({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [panelTop, setPanelTop] = useState(72);
   const root = useRef<HTMLDivElement>(null);
+
+  function closeGuide() {
+    writeGuideSeen(window.localStorage);
+    setGuideOpen(false);
+  }
+
+  useEffect(() => {
+    if (shouldAutoOpen(readGuideSeen(window.localStorage))) setGuideOpen(true);
+    function openGuide() {
+      writeGuideSeen(window.localStorage);
+      setGuideOpen(true);
+    }
+    window.addEventListener("kemkvitto-open-guide", openGuide);
+    return () => window.removeEventListener("kemkvitto-open-guide", openGuide);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -75,6 +93,16 @@ export default function AppMenu({
           <Link href="/" role="menuitem" onClick={close}>{t("nav.newReceipt")}</Link>
           <Link href="/receipts" role="menuitem" onClick={close}>{t("nav.receipts")}</Link>
           <Link href="/settings" role="menuitem" onClick={close}>{t("nav.settings")}</Link>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              close();
+              window.dispatchEvent(new Event("kemkvitto-open-guide"));
+            }}
+          >
+            {t("guide.open")}
+          </button>
           <div className="app-menu-lang">
             <span>{t("nav.language")}</span>
             <LanguageToggle color="var(--text)" large />
@@ -91,6 +119,7 @@ export default function AppMenu({
           </button>
         </div>
       )}
+      <HowItWorks open={guideOpen} onClose={closeGuide} brandColor={brand} />
     </div>
   );
 }
