@@ -60,6 +60,13 @@ const translations = {
   "typo.body": { sv: "Adressen kan vara felstavad. Menade du", en: "The address may be misspelled. Did you mean", da: "Adressen kan være stavet forkert. Mente du", no: "Adressen kan være feilstavet. Mente du" },
   "typo.use": { sv: "Använd", en: "Use", da: "Brug", no: "Bruk" },
   "typo.anyway": { sv: "Skicka ändå", en: "Send anyway", da: "Send alligevel", no: "Send likevel" },
+  "qty.title": { sv: "Är det rätt?", en: "Is this right?", da: "Er det rigtigt?", no: "Er det riktig?" },
+  "qty.chosen": { sv: "Du har valt", en: "You chose", da: "Du har valgt", no: "Du har valgt" },
+  "qty.but": { sv: "men bara", en: "but only", da: "men kun", no: "men bare" },
+  "qty.piece": { sv: "plagg", en: "garment", da: "stykke tøj", no: "plagg" },
+  "qty.pieces": { sv: "plagg", en: "garments", da: "stykker tøj", no: "plagg" },
+  "qty.change": { sv: "Ändra", en: "Change", da: "Ret", no: "Endre" },
+  "qty.ok": { sv: "Det är rätt", en: "That's right", da: "Det er rigtigt", no: "Det er riktig" },
   "receipts.edit": { sv: "Ändra", en: "Edit", da: "Ret", no: "Endre" },
   "receipts.newReceipt": { sv: "+ Nytt kvitto", en: "+ New receipt", da: "+ Ny kvittering", no: "+ Ny kvittering" },
 
@@ -140,10 +147,10 @@ const translations = {
   },
   "guide.4.title": { sv: "Det här får kunden", en: "This is what the customer gets", da: "Det her får kunden", no: "Dette får kunden" },
   "guide.4.body": {
-    sv: "Så här ser kundens mejl ut: plagg, tjänster, färdigdatum och, om ni visar priser, belopp. Ändrar ni färdigdatum, och kunden har en e-postadress, får kunden ett nytt mejl.",
-    en: "This is the customer's email: garments, services, the ready date and, if you show prices, amounts. If you change the ready date and the customer has an email address, they get a new email.",
-    da: "Sådan ser kundens e-mail ud: tøj, tjenester, færdigdato og, hvis I viser priser, beløb. Ændrer I færdigdatoen, og kunden har en e-mailadresse, får kunden en ny e-mail.",
-    no: "Slik ser kundens e-post ut: plagg, tjenester, ferdigdato og, hvis dere viser priser, beløp. Endrer dere ferdigdatoen, og kunden har en e-postadresse, får kunden en ny e-post.",
+    sv: "Så här ser kundens mejl ut: plagg, tjänster, färdigdatum och, om ni visar priser, belopp. Totalen är en vanlig textrad, och mejlet säger att ingen betalning krävs där. Ändrar ni färdigdatum, och kunden har en e-postadress, får kunden ett nytt mejl.",
+    en: "This is the customer's email: garments, services, the ready date and, if you show prices, amounts. The total is an ordinary line of text, and the email says no payment is due there. If you change the ready date and the customer has an email address, they get a new email.",
+    da: "Sådan ser kundens e-mail ud: tøj, tjenester, færdigdato og, hvis I viser priser, beløb. Totalen er en almindelig tekstlinje, og e-mailen siger, at der ikke skal betales der. Ændrer I færdigdatoen, og kunden har en e-mailadresse, får kunden en ny e-mail.",
+    no: "Slik ser kundens e-post ut: plagg, tjenester, ferdigdato og, hvis dere viser priser, beløp. Totalen er en vanlig tekstlinje, og e-posten sier at ingen betaling kreves der. Endrer dere ferdigdatoen, og kunden har en e-postadresse, får kunden en ny e-post.",
   },
   "guide.5.title": { sv: "Påminnelser och uppföljning", en: "Reminders and follow-up", da: "Påmindelser og opfølgning", no: "Påminnelser og oppfølging" },
   "guide.5.body": {

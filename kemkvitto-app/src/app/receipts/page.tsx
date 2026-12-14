@@ -17,6 +17,7 @@ import { formatReminderDate, garmentSummary, isPromisedDatePast, utcTodayISO } f
 import { figtree, jost, mono } from "@/lib/fonts";
 import EmailSuggestion from "@/components/EmailSuggestion";
 import ServiceCounters from "@/components/ServiceCounters";
+import QuantityConfirm from "@/components/QuantityConfirm";
 import {
   describeServiceLines,
   readServices,
@@ -26,6 +27,7 @@ import {
   type ServiceCount,
 } from "@/lib/service-counts";
 import { isValidCustomerEmail, reminderControl } from "@/lib/email-address";
+import { applyQuantityChoice, quantityPrompt, type QuantityPrompt } from "@/lib/service-quantity";
 import { normalizeCustomerEmail } from "@/lib/customer-email";
 const SENT_GREEN = brandTheme(PALETTE.find((c) => c.id === "green")!.hex).bar;
 const GREY = PALETTE.find((c) => c.id === "grey")!.hex;
@@ -90,6 +92,8 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
   const [savedEmail, setSavedEmail] = useState(receipt.customer_email ?? "");
   const [resending, setResending] = useState(false);
   const [resendNote, setResendNote] = useState("");
+  const [qtyAsk, setQtyAsk] = useState<QuantityPrompt | null>(null);
+  const [acceptedQty, setAcceptedQty] = useState<Set<string>>(() => new Set());
   const emailChanged = isValidCustomerEmail(customerEmail)
     && normalizeCustomerEmail(customerEmail) !== normalizeCustomerEmail(savedEmail);
 
@@ -117,6 +121,16 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
   }
 
   async function handleSave() {
+    const lines = Object.entries(garments).map(([name, qty]) => ({ name, qty }));
+    const prompt = quantityPrompt({ lines, services, accepted: acceptedQty });
+    if (prompt) {
+      setQtyAsk(prompt);
+      return;
+    }
+    await persistSave();
+  }
+
+  async function persistSave() {
     setSaving(true);
     setSaveError("");
     const garmentsOut: Record<string, { qty: number }> = {};
@@ -354,6 +368,21 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
           )}
         </div>
       </div>
+      {qtyAsk && (
+        <QuantityConfirm
+          prompt={qtyAsk}
+          brandColor={brandColor}
+          onChange={() => setQtyAsk(null)}
+          onConfirm={() => {
+            const choice = applyQuantityChoice("confirm", qtyAsk);
+            if (choice.remember) {
+              setAcceptedQty((prev) => new Set(prev).add(choice.remember as string));
+            }
+            setQtyAsk(null);
+            void persistSave();
+          }}
+        />
+      )}
     </div>
   );
 }
