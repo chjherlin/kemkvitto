@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  GUIDE_DIALOG_HEIGHT,
+  GUIDE_DIALOG_WIDTH,
+  GUIDE_FIGURE_PX,
+  GUIDE_MAIL_CROP_PX,
   GUIDE_SEEN_KEY,
   GUIDE_STEPS,
   jumpGuide,
@@ -35,6 +39,13 @@ test("the button can open the guide after the flag is set", () => {
   writeGuideSeen(storage);
   assert.equal(readGuideSeen(storage), true);
   assert.equal(shouldAutoOpen(true), false);
+});
+
+test("the dialog size and the mail crop stay fixed", () => {
+  assert.equal(GUIDE_DIALOG_WIDTH, "min(32rem, calc(100% - 2rem))");
+  assert.equal(GUIDE_DIALOG_HEIGHT, "min(36rem, calc(100dvh - 2rem))");
+  assert.equal(GUIDE_FIGURE_PX, 140);
+  assert.equal(GUIDE_MAIL_CROP_PX, 260);
 });
 
 test("next and back move across six steps and stop at the ends", () => {
