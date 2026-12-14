@@ -116,6 +116,7 @@ const translations = {
   "guide.done": { sv: "Klar", en: "Done", da: "Færdig", no: "Ferdig" },
   "guide.step": { sv: "Steg", en: "Step", da: "Trin", no: "Steg" },
   "guide.mailFrame": { sv: "Exempel på kundens mejl", en: "Sample of the customer's email", da: "Eksempel på kundens e-mail", no: "Eksempel på kundens e-post" },
+  "guide.preview": { sv: "Förenklad förhandsvisning", en: "Simplified preview", da: "Forenklet forhåndsvisning", no: "Forenklet forhåndsvisning" },
   "guide.1.title": { sv: "Ett tillägg, inget byte", en: "An addition, not a replacement", da: "Et tillæg, ikke et skift", no: "Et tillegg, ingen erstatning" },
   "guide.1.body": {
     sv: "Ni tar betalt och jobbar som vanligt. Kemkvitto skickar bara ett mejlkvitto till kunden, bredvid ert papperskvitto.",
