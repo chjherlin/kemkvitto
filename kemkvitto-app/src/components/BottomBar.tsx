@@ -36,9 +36,9 @@ export default function BottomBar({
   return (
     <div className="pos-bottom-bar">
       <div className="pos-bottom-info">
-        <span className="text-sm font-semibold" style={{ color: "var(--text-muted)" }}>
-          {garmentCount} {t("order.items")}
-        </span>
+          <span className="font-semibold" style={{ color: "var(--text-muted)", fontSize: "16px" }}>
+            {garmentCount} {garmentCount === 1 ? t("order.item") : t("order.items")}
+          </span>
         {customerName && (
           <span className="text-xs font-medium" style={{ color: "var(--text-light)" }}>
             · {customerName}

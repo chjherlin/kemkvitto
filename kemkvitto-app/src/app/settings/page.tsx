@@ -46,6 +46,7 @@ function ItemListEditor({
   onAdd: () => void;
   onPriceChange: (item: string, value: string) => void;
 }) {
+  const { t } = useI18n();
   const money = currencyAffix(countryCode);
   return (
     <section>
@@ -66,7 +67,7 @@ function ItemListEditor({
               type="text"
               value={item}
               onChange={(e) => onRename(idx, e.target.value)}
-              placeholder={isService ? "Tjänstnamn..." : "Plaggnamn..."}
+              placeholder={isService ? t("settings.serviceName") : t("settings.itemName")}
               className="flex-1 bg-transparent text-base font-bold focus:outline-none"
               style={{ color: "#1c1917", minHeight: "56px" }}
             />
