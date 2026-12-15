@@ -151,7 +151,7 @@ export default function SubscribePage() {
         <section className="w-full rounded-3xl bg-white p-6" style={{ maxWidth: "470px", border: "1px solid #e7e5e4" }}>
           <h1 className="text-3xl font-bold" style={{ fontFamily: jost.style.fontFamily }}>{t("subscribe.title")}</h1>
           <p className="mt-2 text-base" style={{ color: "#44403c" }}>
-            {pricingConfig.trialDays} {t("subscribe.leadTail")}
+            {t("subscribe.cardLine").replaceAll("{days}", String(pricingConfig.trialDays))}
           </p>
 
           {info.missingColumns && <Alert>{t("subscribe.notReady")}</Alert>}
@@ -230,11 +230,11 @@ export default function SubscribePage() {
                   {formatEur(price)}
                 </div>
               )}
-              <p className="mt-2 text-base font-bold">
-                {interval === "year"
-                  ? `${t("subscribe.savePrefix")} ${savePercent} ${t("subscribe.saveSuffix")}`
-                  : `${t("subscribe.freeFirst")} ${pricingConfig.trialDays} ${t("subscribe.freeDays")}`}
-              </p>
+              {interval === "year" && (
+                <p className="mt-2 text-base font-bold">
+                  {t("subscribe.savePrefix")} {savePercent} {t("subscribe.saveSuffix")}
+                </p>
+              )}
             </div>
           )}
 

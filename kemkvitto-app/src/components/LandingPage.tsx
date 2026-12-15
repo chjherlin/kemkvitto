@@ -193,7 +193,7 @@ export default function LandingPage({ detectedCountry }: { detectedCountry: stri
               className="mt-3 flex w-full items-center justify-center rounded-xl border-2 text-base font-bold"
               style={{ borderColor: theme.brand, color: "#1c1917", minHeight: "60px" }}
             >
-              {t("landing.createAccount")} {pricingConfig.trialDays} {t("landing.trialDays")}
+              {t("trial.offer").replaceAll("{days}", String(pricingConfig.trialDays))}
             </Link>
           </form>
         </section>
@@ -272,7 +272,7 @@ export default function LandingPage({ detectedCountry }: { detectedCountry: stri
       </main>
 
       <section className="mt-10 px-4 py-12 text-center" style={{ background: theme.brand, color: theme.onBrand }}>
-        <h2 className="text-3xl font-bold" style={{ fontFamily: "var(--font-jost), sans-serif" }}>{t("landing.ctaTitle")} {pricingConfig.trialDays} {t("landing.trialDays")}</h2>
+        <h2 className="text-3xl font-bold" style={{ fontFamily: "var(--font-jost), sans-serif" }}>{t("trial.offer").replaceAll("{days}", String(pricingConfig.trialDays))}</h2>
         <VisitorPrice chosenCountry={chosenCountry} detectedCountry={detectedCountry} perMonth={t("landing.perMonth")} />
         <Link
           href="/register"

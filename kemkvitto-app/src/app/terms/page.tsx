@@ -1,3 +1,5 @@
+import { pricingConfig } from "@/lib/pricing";
+
 export default function TermsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12" style={{ color: "var(--text)" }}>
@@ -18,7 +20,7 @@ export default function TermsPage() {
 
       <h2 className="mb-3 text-xl font-bold">4. Subscription and Payment</h2>
       <p className="mb-4">Access to the Service requires payment of the monthly fee as stated at the time of registration. Fees are charged in advance on a monthly basis via the payment method you provide.</p>
-      <p className="mb-4">We offer a free trial period of 30 days. No payment is required during the trial. After the trial period ends, the monthly fee applies automatically unless you cancel before the trial expires.</p>
+      <p className="mb-4">We offer a free trial period of {pricingConfig.trialDays} days. Nothing is charged during the {pricingConfig.trialDays}-day trial. A card is required. The monthly fee starts automatically unless you cancel before the trial ends.</p>
       <p className="mb-8">All fees are exclusive of applicable taxes.</p>
 
       <h2 className="mb-3 text-xl font-bold">5. Cancellation and Termination</h2>
