@@ -62,7 +62,7 @@ test("the header uses the brand colour, not the darker bar", () => {
   assert.match(html, /#0042/);
   assert.equal(html.includes("moms"), false);
   assert.match(html, /200 kr/);
-  const pounds = renderMailHtml(sample("receipt", { formatMoney: (amount) => `£${amount.toFixed(2)}` }));
+  const pounds = renderMailHtml(sample("receipt", { locale: "en", formatMoney: (amount) => `£${amount.toFixed(2)}` }));
   assert.match(pounds, /£200\.00/);
   assert.equal(pounds.includes(" kr"), false);
   assert.match(html, /kemkvitto-logo-dark\.png/);

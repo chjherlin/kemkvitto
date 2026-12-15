@@ -68,6 +68,7 @@ interface Copy {
   sum: string;
   total: string;
   priceByLaundry: string;
+  noPayment: string;
   footer: string;
   services: string;
   comment: string;
@@ -100,6 +101,7 @@ const COPY: Record<MailLocale, Copy> = {
     sum: "Summa",
     total: "Totalt",
     priceByLaundry: "Totalpris anges av tvätteriet",
+    noPayment: "Kvitto. Ingen betalning krävs här.",
     footer: "Kvittot skickas med",
     services: "Tjänster",
     comment: "Kommentar",
@@ -130,6 +132,7 @@ const COPY: Record<MailLocale, Copy> = {
     sum: "Sum",
     total: "Total",
     priceByLaundry: "The total is set by the laundry",
+    noPayment: "Receipt. No payment is due here.",
     footer: "The receipt is sent with",
     services: "Services",
     comment: "Comment",
@@ -160,6 +163,7 @@ const COPY: Record<MailLocale, Copy> = {
     sum: "Sum",
     total: "I alt",
     priceByLaundry: "Totalprisen angives af vaskeriet",
+    noPayment: "Kvittering. Der skal ikke betales her.",
     footer: "Kvitteringen sendes med",
     services: "Tjenester",
     comment: "Kommentar",
@@ -190,6 +194,7 @@ const COPY: Record<MailLocale, Copy> = {
     sum: "Sum",
     total: "Totalt",
     priceByLaundry: "Totalprisen angis av vaskeriet",
+    noPayment: "Kvittering. Ingen betaling kreves her.",
     footer: "Kvitteringen sendes med",
     services: "Tjenester",
     comment: "Kommentar",
@@ -287,7 +292,7 @@ export function renderMailHtml(input: RenderMailInput): string {
     const name = copy.serviceName[entry.key] || entry.key;
     const label = entry.qty <= 1 ? name : `${name} × ${entry.qty}`;
     if (!input.showPrices || entry.unitPrice <= 0) return label;
-    return `${label} ${money(entry.qty * entry.unitPrice, input.formatMoney)}`;
+    return `${label} · ${money(entry.qty * entry.unitPrice, input.formatMoney)}`;
   });
   const rows = input.lines.map((line) => {
     const lineTotal = line.qty * line.unitPrice;
@@ -307,17 +312,19 @@ export function renderMailHtml(input: RenderMailInput): string {
     ? `<td style="padding:4px 0 8px;text-align:right;color:${theme.muted};font-size:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">${escapeHtml(copy.price)}</td>
        <td style="padding:4px 0 8px;text-align:right;color:${theme.muted};font-size:16px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">${escapeHtml(copy.sum)}</td>`
     : "";
+  const paymentNote = `<p style="margin:8px 0 0;color:${theme.muted};font-size:16px;">${escapeHtml(copy.noPayment)}</p>`;
   const totalRow = !input.showPrices
     ? ""
     : input.omitTotal
-      ? `<tr><td style="padding:16px 28px 0;color:${theme.ink};font-size:16px;font-weight:700;">${escapeHtml(copy.priceByLaundry)}</td></tr>`
+      ? `<tr><td style="padding:16px 28px 0;color:${theme.ink};font-size:16px;">${escapeHtml(copy.priceByLaundry)}${paymentNote}</td></tr>`
       : `<tr><td style="padding:16px 28px 0;">
-        <table width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid ${theme.footer};">
+        <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${theme.footer};">
           <tr>
-            <td style="padding-top:14px;color:${theme.ink};font-size:16px;font-weight:700;">${escapeHtml(copy.total)}</td>
-            <td style="padding-top:14px;text-align:right;color:${theme.ink};font-size:30px;font-family:${MONO};font-weight:700;letter-spacing:0.04em;">${escapeHtml(money(input.total, input.formatMoney))}</td>
+            <td style="padding-top:14px;color:${theme.ink};font-size:16px;">${escapeHtml(copy.total)}</td>
+            <td style="padding-top:14px;text-align:right;color:${theme.ink};font-size:16px;">${escapeHtml(money(input.total, input.formatMoney))}</td>
           </tr>
         </table>
+        ${paymentNote}
       </td></tr>`;
   const services = serviceLabels.length
     ? `<tr><td style="padding:12px 28px 0;color:${theme.muted};font-size:16px;">${escapeHtml(copy.services)}: ${escapeHtml(serviceLabels.join(", "))}</td></tr>`

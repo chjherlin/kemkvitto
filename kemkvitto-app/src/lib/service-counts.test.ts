@@ -69,10 +69,13 @@ test("the email and the list text show the quantity", () => {
     formatMoney: (amount: number) => `${amount} kr`,
   };
   const html = renderMailHtml(input);
-  assert.match(html, /Pressning × 3/);
+  assert.match(html, /Pressning × 3 · 150 kr/);
   assert.match(html, /150 kr/);
   assert.match(html, /Express/);
   assert.doesNotMatch(html, /Express ×/);
+  assert.doesNotMatch(html, /font-size:30px/);
+  assert.match(html, /font-size:16px/);
+  assert.match(html, /Ingen betalning krävs här/);
   assert.deepEqual(
     describeServiceLines(
       ["pressning", { key: "express", qty: 2 }],

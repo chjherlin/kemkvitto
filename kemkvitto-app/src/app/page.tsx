@@ -11,6 +11,7 @@ import DateStepper, { getDefaultDeliveryDate } from "@/components/DateStepper";
 import CustomerSearch from "@/components/CustomerSearch";
 import ServiceCounters from "@/components/ServiceCounters";
 import TypoConfirm from "@/components/TypoConfirm";
+import QuantityConfirm from "@/components/QuantityConfirm";
 import BottomBar from "@/components/BottomBar";
 import KemkvittoLogo from "@/components/KemkvittoLogo";
 import AppMenu from "@/components/AppMenu";
@@ -31,6 +32,7 @@ import {
   type ServiceCount,
 } from "@/lib/service-counts";
 import { applyTypoChoice, typoPrompt, type TypoPrompt } from "@/lib/typo-confirm";
+import { applyQuantityChoice, quantityPrompt, type QuantityPrompt } from "@/lib/service-quantity";
 
 const SUCCESS_RETURN_MS = 4000;
 
@@ -53,6 +55,9 @@ export default function NewReceiptPage() {
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(() => new Set());
   const [sentAnyway, setSentAnyway] = useState<Set<string>>(() => new Set());
   const [typoAsk, setTypoAsk] = useState<TypoPrompt | null>(null);
+  const [qtyAsk, setQtyAsk] = useState<QuantityPrompt | null>(null);
+  const [acceptedQty, setAcceptedQty] = useState<Set<string>>(() => new Set());
+  const pendingEmail = useRef("");
   const [dropOffDate, setDropOffDate] = useState(todayISO());
   const [deliveryDate, setDeliveryDate] = useState(getDefaultDeliveryDate());
   const [comment, setComment] = useState("");
@@ -162,8 +167,24 @@ export default function NewReceiptPage() {
     ? specialNumber
     : formatReceiptNumber(parseReceiptCounter(numberDraft));
 
+  function garmentLines() {
+    return Object.entries(garments).map(([name, entry]) => ({ name, qty: entry.qty }));
+  }
+
+  function quantityGate(email: string): boolean {
+    const prompt = quantityPrompt({
+      lines: garmentLines(),
+      services,
+      accepted: acceptedQty,
+    });
+    if (!prompt) return false;
+    pendingEmail.current = email;
+    setQtyAsk(prompt);
+    return true;
+  }
+
   function beginSubmit() {
-    if (typoAsk) return;
+    if (typoAsk || qtyAsk) return;
     const prompt = typoPrompt({
       email: customerEmail,
       suggestion: suggestEmail(customerEmail),
@@ -174,6 +195,7 @@ export default function NewReceiptPage() {
       setTypoAsk(prompt);
       return;
     }
+    if (quantityGate(customerEmail)) return;
     void handleSubmit(customerEmail);
   }
 
@@ -188,6 +210,7 @@ export default function NewReceiptPage() {
     const choice = applyTypoChoice("use", typoAsk);
     setCustomerEmail(choice.email);
     setTypoAsk(null);
+    if (quantityGate(choice.email)) return;
     void handleSubmit(choice.email);
   }
 
@@ -198,7 +221,19 @@ export default function NewReceiptPage() {
       setSentAnyway((prev) => new Set(prev).add(choice.rememberAnyway as string));
     }
     setTypoAsk(null);
+    if (quantityGate(choice.email)) return;
     void handleSubmit(choice.email);
+  }
+
+  function confirmQuantity() {
+    if (!qtyAsk) return;
+    const choice = applyQuantityChoice("confirm", qtyAsk);
+    if (choice.remember) {
+      setAcceptedQty((prev) => new Set(prev).add(choice.remember as string));
+    }
+    const email = pendingEmail.current;
+    setQtyAsk(null);
+    void handleSubmit(email);
   }
 
   async function handleSubmit(email = customerEmail) {
@@ -608,6 +643,14 @@ export default function NewReceiptPage() {
           onUse={useSuggestedAddress}
           onAnyway={sendTypedAddress}
           onClose={() => setTypoAsk(null)}
+        />
+      )}
+      {qtyAsk && (
+        <QuantityConfirm
+          prompt={qtyAsk}
+          brandColor={brandColor}
+          onChange={() => setQtyAsk(null)}
+          onConfirm={confirmQuantity}
         />
       )}
     </div>
