@@ -112,7 +112,7 @@ export default function RegisterForm({ detectedCountry = null }: { detectedCount
         >
           <h1 className="text-3xl font-bold" style={{ fontFamily: "var(--font-jost), sans-serif" }}>{t("auth.registerSubtitle")}</h1>
           <p className="mt-2 text-base" style={{ color: "#44403c" }}>
-            {pricingConfig.trialDays} {t("landing.trialDays")} {t("auth.registerLead")}
+            {t("trial.offer").replaceAll("{days}", String(pricingConfig.trialDays))}
           </p>
 
           {error && (
