@@ -7,8 +7,6 @@ export interface ReceiptSaveInput {
   deliveryDate: string;
   dropOffDate?: string | null;
   comment?: string | null;
-  customerName?: string | null;
-  customerPhone?: string | null;
   customerEmail?: string | null;
   amountTotal?: number | null;
   /** `["pressning"]` or `[{ key, qty }]`. The column is jsonb. */
@@ -25,8 +23,6 @@ export function buildReceiptInsert(input: ReceiptSaveInput): Record<string, unkn
     delivery_date: input.deliveryDate,
     customer_email: input.customerEmail || "",
     comment: input.comment || null,
-    customer_name: input.customerName || null,
-    customer_phone: input.customerPhone || null,
     drop_off_date: input.dropOffDate || null,
     amount_total: input.amountTotal ?? 0,
     services: input.services ?? [],

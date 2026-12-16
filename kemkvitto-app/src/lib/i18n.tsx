@@ -24,7 +24,7 @@ const translations = {
   "receipt.dates": { sv: "Datum", en: "Dates", da: "Datoer", no: "Datoer" },
   "receipt.dropOff": { sv: "Inlämnat", en: "Drop-off", da: "Indleveret", no: "Innlevert" },
   "receipt.ready": { sv: "Färdigt", en: "Ready", da: "Færdig", no: "Ferdig" },
-  "receipt.customer": { sv: "Kund", en: "Customer", da: "Kunde", no: "Kunde" },
+  "receipt.customer": { sv: "Kund – e-post", en: "Customer – email", da: "Kunde – e-mail", no: "Kunde – e-post" },
   "receipt.order": { sv: "Beställning", en: "Order", da: "Bestilling", no: "Bestilling" },
   "receipt.comment": { sv: "Kommentar", en: "Comment", da: "Kommentar", no: "Kommentar" },
   "receipt.commentPlaceholder": { sv: "Valfri kommentar...", en: "Optional comment...", da: "Valgfri kommentar...", no: "Valgfri kommentar..." },

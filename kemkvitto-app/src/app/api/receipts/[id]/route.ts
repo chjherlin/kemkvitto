@@ -32,7 +32,7 @@ export async function PATCH(
   }
 
   const body = await request.json();
-  const { garments, services, deliveryDate, customerName, customerEmail, comment, amountTotal } = body;
+  const { garments, services, deliveryDate, customerEmail, comment, amountTotal } = body;
 
   const emailError = receiptEmailRejection(customerEmail);
   if (emailError) {
@@ -53,7 +53,6 @@ export async function PATCH(
       garments,
       services: storedServices,
       delivery_date: deliveryDate,
-      customer_name: customerName || null,
       customer_email: customerEmail || "",
       comment: comment || null,
       amount_total: amountTotal ?? 0,
@@ -83,7 +82,6 @@ export async function PATCH(
         garments,
         delivery_date: deliveryDate,
         customer_email: customerEmail,
-        customer_name: customerName || null,
         comment: comment || null,
         amount_total: amountTotal ?? 0,
         services: storedServices,
