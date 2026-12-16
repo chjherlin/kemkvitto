@@ -189,4 +189,7 @@ test("privacy and terms describe the 90-day clear and a direct delete", () => {
     assert.match(page, /legal@kemkvitto\.se/);
   }
   assert.equal(terms.includes("Email addresses are stored for 90 days"), false);
+  assert.match(privacy, /Last updated: December 2026/);
+  assert.equal(privacy.includes("No name, phone number, or other personal data is stored."), false);
+  assert.match(privacy, /Your email address is collected, along with receipt details \(products, date, pickup date\) and any comment the laundry writes on the receipt\. Name and phone number are not collected\./);
 });
