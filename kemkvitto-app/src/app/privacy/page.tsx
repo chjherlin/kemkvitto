@@ -1,3 +1,5 @@
+import { CUSTOMER_RETENTION_DAYS } from "@/lib/customer-purge";
+
 export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12" style={{ color: "var(--text)" }}>
@@ -40,7 +42,7 @@ export default function PrivacyPage() {
       <p className="mb-4">Your email address is used to send you a digital receipt and a pickup reminder. The legal basis is Article 6.1(b) GDPR or Article 6.1(f) GDPR.</p>
 
       <h3 className="mb-2 font-semibold">How long we keep it</h3>
-      <p className="mb-4">Your email address is stored for 90 days following your most recent receipt or visit. If you visit again before that period expires, the 90-day period renews. We perform regular automatic purges to minimise data retention.</p>
+      <p className="mb-4">Personal data about a customer is cleared {CUSTOMER_RETENTION_DAYS} days after the latest receipt. A new receipt or visit renews that period. The business can delete a customer immediately. You can also write to <a href="mailto:legal@kemkvitto.se" className="underline">legal@kemkvitto.se</a>.</p>
 
       <h3 className="mb-2 font-semibold">Your rights</h3>
       <p className="mb-8">Under GDPR you have the right to access, correct, or delete your data, object to processing, and lodge a complaint with your local data protection authority. Contact us at <a href="mailto:legal@kemkvitto.se" className="underline">legal@kemkvitto.se</a>.</p>
