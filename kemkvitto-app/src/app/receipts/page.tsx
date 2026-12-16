@@ -81,7 +81,6 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
     return parsed.ok ? parsed.lines : [];
   });
   const [deliveryDate, setDeliveryDate] = useState(receipt.delivery_date);
-  const [customerName, setCustomerName] = useState(receipt.customer_name ?? "");
   const [customerEmail, setCustomerEmail] = useState(receipt.customer_email ?? "");
   const [comment, setComment] = useState(receipt.comment ?? "");
   const [addGarment, setAddGarment] = useState("");
@@ -137,7 +136,7 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
     for (const [k, qty] of Object.entries(garments)) {
       garmentsOut[k] = { qty };
     }
-    const ok = await onSave({ garments: garmentsOut as unknown as Record<string, number>, services: writeServices(services), delivery_date: deliveryDate, customer_name: customerName, customer_email: customerEmail, comment, amount_total: amountToStore(totalLines) });
+    const ok = await onSave({ garments: garmentsOut as unknown as Record<string, number>, services: writeServices(services), delivery_date: deliveryDate, customer_email: customerEmail, comment, amount_total: amountToStore(totalLines) });
     if (!ok) setSaveError("Kunde inte spara. Försök igen.");
     setSaving(false);
   }
@@ -250,14 +249,6 @@ function EditModal({ receipt, brandColor, garmentList, priceList, showPrices, co
         <div style={{ marginBottom: "1rem", minWidth: 0 }}>
           <div style={{ fontSize: "16px", fontWeight: 700, marginBottom: "0.375rem" }}>{t("receipt.customer")}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            <input
-              type="text"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Kundnamn"
-              className="pos-input"
-              style={{ width: "100%" }}
-            />
             <input
               type="email"
               value={customerEmail}
@@ -453,7 +444,6 @@ export default function ReceiptsPage() {
         garments: updated.garments,
         services: updated.services,
         deliveryDate: updated.delivery_date,
-        customerName: updated.customer_name,
         customerEmail: updated.customer_email,
         comment: updated.comment,
         amountTotal: updated.amount_total,

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { buildReceiptInsert } from "./receipt-insert.ts";
 
-test("a saved receipt keeps the total, customer, phone, tag and services", () => {
+test("a saved receipt keeps the total, email, tag and services", () => {
   const row = buildReceiptInsert({
     washerId: "washer-1",
     receiptNumber: "0012",
@@ -10,8 +11,6 @@ test("a saved receipt keeps the total, customer, phone, tag and services", () =>
     garments: { Kavaj: 1 },
     deliveryDate: "2026-11-24",
     dropOffDate: "2026-11-23",
-    customerName: "Anna Andersson",
-    customerPhone: "0701234567",
     customerEmail: "anna@example.com",
     comment: "Kort ärm",
     amountTotal: 25000,
@@ -19,8 +18,8 @@ test("a saved receipt keeps the total, customer, phone, tag and services", () =>
   });
 
   assert.equal(row.amount_total, 25000);
-  assert.equal(row.customer_name, "Anna Andersson");
-  assert.equal(row.customer_phone, "0701234567");
+  assert.equal("customer_name" in row, false);
+  assert.equal("customer_phone" in row, false);
   assert.equal(row.tag_number, "T-9");
   assert.deepEqual(row.services, ["pressning", "express"]);
   assert.equal(row.drop_off_date, "2026-11-23");
@@ -36,12 +35,23 @@ test("optional receipt fields stay on the insert even when they are empty", () =
     deliveryDate: "2026-11-24",
   });
 
-  for (const key of ["amount_total", "customer_name", "customer_phone", "tag_number", "services", "drop_off_date"]) {
+  for (const key of ["amount_total", "tag_number", "services", "drop_off_date"]) {
     assert.ok(Object.prototype.hasOwnProperty.call(row, key), key);
   }
   assert.equal(row.amount_total, 0);
-  assert.equal(row.customer_name, null);
-  assert.equal(row.customer_phone, null);
+  assert.equal("customer_name" in row, false);
+  assert.equal("customer_phone" in row, false);
   assert.equal(row.tag_number, null);
   assert.deepEqual(row.services, []);
+});
+
+test("create and edit ignore a submitted name and phone", () => {
+  const post = readFileSync(new URL("../app/api/receipts/route.ts", import.meta.url), "utf8");
+  const patch = readFileSync(new URL("../app/api/receipts/[id]/route.ts", import.meta.url), "utf8");
+  for (const source of [post, patch]) {
+    assert.equal(source.includes("customerName"), false);
+    assert.equal(source.includes("customerPhone"), false);
+    assert.equal(source.includes("customer_name"), false);
+    assert.equal(source.includes("customer_phone"), false);
+  }
 });

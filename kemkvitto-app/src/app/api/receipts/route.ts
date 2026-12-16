@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const washerId = (session.user as { id: string }).id;
   const {
     receiptNumber, nextReceiptNumber, oneTime, tagNumber, garments, deliveryDate, dropOffDate,
-    comment, customerName, customerPhone, customerEmail, amountTotal, services,
+    comment, customerEmail, amountTotal, services,
   } = await request.json();
 
   if (!receiptNumber || !garments || !deliveryDate) {
@@ -55,8 +55,6 @@ export async function POST(request: Request) {
     deliveryDate,
     dropOffDate,
     comment,
-    customerName,
-    customerPhone,
     customerEmail,
     amountTotal,
     services: storedServices,
@@ -91,8 +89,6 @@ export async function POST(request: Request) {
     const receiptForEmail = {
       ...data!,
       customer_email: normalizedEmail,
-      customer_name: customerName || null,
-      customer_phone: customerPhone || null,
       drop_off_date: dropOffDate || null,
       services: storedServices,
     };

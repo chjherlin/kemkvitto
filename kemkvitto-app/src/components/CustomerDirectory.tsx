@@ -75,10 +75,7 @@ export default function CustomerDirectory({ brandColor }: { brandColor: string }
         <ul className="mt-4 space-y-3">
           {customers.map((customer) => (
             <li key={customer.id} className="flex items-center gap-3" style={{ borderTop: "1px solid var(--border)", paddingTop: "0.75rem" }}>
-              <span className="min-w-0 flex-1">
-                {customer.name && <span className="block text-base font-bold" style={{ overflowWrap: "anywhere" }}>{customer.name}</span>}
-                <span className="block text-base" style={{ overflowWrap: "anywhere" }}>{customer.email}</span>
-              </span>
+              <span className="min-w-0 flex-1 text-base" style={{ overflowWrap: "anywhere" }}>{customer.email}</span>
               <button
                 type="button"
                 onClick={() => { setError(""); setPending(customer); }}
