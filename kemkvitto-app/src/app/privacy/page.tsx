@@ -4,7 +4,7 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12" style={{ color: "var(--text)" }}>
       <h1 className="mb-2 text-3xl font-bold" style={{ fontFamily: "'Syne', sans-serif" }}>Privacy Policy</h1>
-      <p className="mb-8 text-sm" style={{ color: "var(--text-muted)" }}>AP&amp;E Ltd · Last updated: April 2026</p>
+      <p className="mb-8 text-sm" style={{ color: "var(--text-muted)" }}>AP&amp;E Ltd · Last updated: December 2026</p>
 
       <p className="mb-6">This Privacy Policy explains how AP&amp;E Ltd ("we", "us") collects, uses, and protects personal data in connection with the Kemkvitto service. The Service may be offered under different names in different languages or markets — all such versions are operated by AP&amp;E Ltd and this Policy applies equally.</p>
 
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
       <p className="mb-4">When a business uses Kemkvitto to send you a digital receipt, that business is the data controller for your personal data. AP&amp;E Ltd acts as a data processor on their behalf.</p>
 
       <h3 className="mb-2 font-semibold">What data is collected</h3>
-      <p className="mb-4">Only your email address is collected, along with receipt details (items, date, pickup date). No name, phone number, or other personal data is stored.</p>
+      <p className="mb-4">Your email address is collected, along with receipt details (products, date, pickup date) and any comment the laundry writes on the receipt. Name and phone number are not collected.</p>
 
       <h3 className="mb-2 font-semibold">Why it is collected</h3>
       <p className="mb-4">Your email address is used to send you a digital receipt and a pickup reminder. The legal basis is Article 6.1(b) GDPR or Article 6.1(f) GDPR.</p>
