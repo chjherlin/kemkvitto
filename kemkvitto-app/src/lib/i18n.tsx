@@ -73,6 +73,18 @@ const translations = {
 
   // Settings
   "settings.title": { sv: "Inställningar", en: "Settings", da: "Indstillinger", no: "Innstillinger" },
+  "customers.section": { sv: "Kunder", en: "Customers", da: "Kunder", no: "Kunder" },
+  "customers.search": { sv: "Sök namn eller e-post", en: "Search name or email", da: "Søg navn eller e-mail", no: "Søk navn eller e-post" },
+  "customers.remove": { sv: "Ta bort", en: "Remove", da: "Fjern", no: "Fjern" },
+  "customers.cancel": { sv: "Avbryt", en: "Cancel", da: "Annuller", no: "Avbryt" },
+  "customers.empty": { sv: "Inga kunder att visa", en: "No customers to show", da: "Ingen kunder at vise", no: "Ingen kunder å vise" },
+  "customers.removeError": { sv: "Kunden kunde inte tas bort", en: "The customer could not be removed", da: "Kunden kunne ikke fjernes", no: "Kunden kunne ikke fjernes" },
+  "customers.confirmBody": {
+    sv: "Kundens namn, e-post och telefon raderas från alla kvitton. Kvittonummer, produkter och belopp behålls.",
+    en: "The customer's name, email and phone are deleted from every receipt. Receipt numbers, products and amounts are kept.",
+    da: "Kundens navn, e-mail og telefon slettes fra alle kvitteringer. Kvitteringsnumre, produkter og beløb beholdes.",
+    no: "Kundens navn, e-post og telefon slettes fra alle kvitteringer. Kvitteringsnumre, produkter og beløp beholdes.",
+  },
   "settings.subscription": { sv: "Prenumeration och betalning", en: "Subscription and billing", da: "Abonnement og betaling", no: "Abonnement og betaling" },
   "settings.businessName": { sv: "Företagsnamn", en: "Business name", da: "Virksomhedsnavn", no: "Bedriftsnavn" },
   "settings.brandColor": { sv: "Kvittofärg", en: "Receipt color", da: "Kvitteringsfarve", no: "Kvitteringsfarge" },

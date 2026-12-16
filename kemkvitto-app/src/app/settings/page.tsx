@@ -15,6 +15,7 @@ import { priceFromField } from "@/lib/receipt-total";
 import { DEFAULT_BRAND, INK_DARK, INK_LIGHT, PALETTE, STRENGTHS, applyStrength, brandTheme, type Strength } from "@/lib/brand";
 import { cloneSettings, settingsAreDirty, type SettingsSnapshot } from "@/lib/settings-dirty";
 import { figtree, jost, mono } from "@/lib/fonts";
+import CustomerDirectory from "@/components/CustomerDirectory";
 const QUIET_GREY = brandTheme(PALETTE.find((color) => color.id === "grey")!.hex).bar;
 
 type LeaveAction = { kind: "href"; href: string } | { kind: "signout" };
@@ -551,6 +552,8 @@ export default function SettingsPage() {
           onAdd={() => addItem(serviceList, setServiceList)}
           onPriceChange={setPrice}
         />
+
+        <CustomerDirectory brandColor={theme.brand} />
 
         <Link href="/subscribe" className="block rounded-2xl bg-white p-4" style={{ border: "1px solid #e7e5e4", color: "#1c1917" }}>
           <span className="block text-base font-bold">{t("settings.subscription")}</span>

@@ -1,3 +1,4 @@
+import { CUSTOMER_RETENTION_DAYS } from "@/lib/customer-purge";
 import { pricingConfig } from "@/lib/pricing";
 
 export default function TermsPage() {
@@ -29,7 +30,7 @@ export default function TermsPage() {
 
       <h2 className="mb-3 text-xl font-bold">6. Data and Privacy</h2>
       <p className="mb-4">When you use the Service to send receipts, your customers' email addresses are processed by Kemkvitto on your behalf. You, as the business, are the data controller. AP&amp;E Ltd acts as a data processor.</p>
-      <p className="mb-4">Email addresses are stored for 90 days following the most recent receipt or visit. Upon a new visit, the retention period renews automatically.</p>
+      <p className="mb-4">Personal data about a customer is cleared {CUSTOMER_RETENTION_DAYS} days after the latest receipt. A new receipt or visit renews that period. The business can delete a customer immediately. You can also write to <a href="mailto:legal@kemkvitto.se" className="underline">legal@kemkvitto.se</a>.</p>
       <p className="mb-8">For full details on data processing, please see our <a href="/privacy" className="underline">Privacy Policy</a>.</p>
 
       <h2 className="mb-3 text-xl font-bold">7. Acceptable Use</h2>
