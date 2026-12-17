@@ -74,7 +74,7 @@ const translations = {
   // Settings
   "settings.title": { sv: "Inställningar", en: "Settings", da: "Indstillinger", no: "Innstillinger" },
   "customers.section": { sv: "Kunder", en: "Customers", da: "Kunder", no: "Kunder" },
-  "customers.search": { sv: "Sök namn eller e-post", en: "Search name or email", da: "Søg navn eller e-mail", no: "Søk navn eller e-post" },
+  "customers.search": { sv: "Sök e-post", en: "Search email", da: "Søg e-mail", no: "Søk e-post" },
   "customers.remove": { sv: "Ta bort", en: "Remove", da: "Fjern", no: "Fjern" },
   "customers.cancel": { sv: "Avbryt", en: "Cancel", da: "Annuller", no: "Avbryt" },
   "customers.empty": { sv: "Inga kunder att visa", en: "No customers to show", da: "Ingen kunder at vise", no: "Ingen kunder å vise" },
