@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     .eq("washer_id", washerId)
     .order("updated_at", { ascending: false })
     .limit(50);
-  if (query) rows = rows.or(`name.ilike.%${query}%,email.ilike.%${query}%`);
+  if (query) rows = rows.ilike("email", `%${query}%`);
 
   const { data, error } = await rows;
   if (error) {
