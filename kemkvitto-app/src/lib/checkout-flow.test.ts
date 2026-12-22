@@ -109,4 +109,34 @@ test("the success path writes status, country and VAT together", () => {
   const subscription = route.slice(route.indexOf('case "customer.subscription.created"'), route.indexOf('case "customer.subscription.deleted"'));
   assert.equal(subscription.includes("current.washer.billing_country_code"), false);
   assert.equal(subscription.includes("assessBusinessTaxId"), false);
+  assert.equal(subscription.includes("subscriptionAccepted"), true);
+});
+
+test("a paid subscription can return from past_due to active", () => {
+  let state: WasherCheckoutState = {
+    country_code: "SE",
+    subscription_status: "trialing",
+    billing_country_code: "SE",
+    vat_number: "SE556677889901",
+    vat_verification: "verified",
+    stripe_subscription_id: "sub_se",
+  };
+  for (const status of ["active", "past_due", "active"]) {
+    state = applySubscriptionEvent(state, { subscriptionId: "sub_se", subscriptionStatus: status });
+    assert.equal(state.subscription_status, status);
+  }
+});
+
+test("a new subscription id before checkout leaves the status unchanged", () => {
+  const state: WasherCheckoutState = {
+    country_code: "SE",
+    subscription_status: null,
+    billing_country_code: null,
+    vat_number: null,
+    vat_verification: null,
+    stripe_subscription_id: null,
+  };
+  const next = applySubscriptionEvent(state, { subscriptionId: "sub_new", subscriptionStatus: "trialing" });
+  assert.equal(next.subscription_status, null);
+  assert.equal(next.stripe_subscription_id, null);
 });

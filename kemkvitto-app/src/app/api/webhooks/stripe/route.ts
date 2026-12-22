@@ -4,7 +4,7 @@ import { getStripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase";
 import { findWasherIdByCustomer, loadWasherBilling, updateWasherBilling } from "@/lib/billing";
 import { assessBusinessTaxId, billingCountryMatches, type TaxIdInput } from "@/lib/subscription-rules";
-import { applySubscriptionEvent, checkoutSuccessPatch } from "@/lib/checkout-flow";
+import { checkoutSuccessPatch, subscriptionAccepted } from "@/lib/checkout-flow";
 import { reverseChargeNote, normalizeLocale } from "@/lib/subscription-notices";
 import { asId, subscriptionInterval, subscriptionPeriodEnd, subscriptionPriceCents } from "@/lib/stripe-billing";
 
@@ -204,31 +204,10 @@ export async function POST(request: Request) {
       // Checkout alone decides country and VAT. This event must not read the
       // stored billing country: a previous rejected attempt can still be there
       // while checkout.session.completed is writing the new one.
-      const accepted =
-        current.ok &&
-        (current.washer.subscription_status === "trialing" ||
-          current.washer.subscription_status === "active");
-      if (!accepted) {
-        const remembered = applySubscriptionEvent(
-          {
-            country_code: current.ok ? current.washer.country_code : null,
-            subscription_status: current.ok ? current.washer.subscription_status : null,
-            billing_country_code: null,
-            vat_number: null,
-            vat_verification: null,
-            stripe_subscription_id: current.ok ? current.washer.stripe_subscription_id : null,
-          },
-          { subscriptionId: subscription.id, subscriptionStatus: subscription.status },
-        );
-        await updateWasherBilling(washerId, {
-          stripe_customer_id: customerId,
-          stripe_subscription_id: remembered.stripe_subscription_id,
-          subscription_interval: subscriptionInterval(subscription),
-          current_period_end: subscriptionPeriodEnd(subscription),
-          price_amount_cents: subscriptionPriceCents(subscription),
-        });
-        break;
-      }
+      // Same subscription checkout already approved, including past_due -> active.
+      // A new id that checkout has not approved does not change status.
+      const accepted = current.ok && subscriptionAccepted(current.washer, subscription.id);
+      if (!accepted) break;
       await saveSubscription(washerId, subscription, customerId);
       break;
     }

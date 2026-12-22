@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { CHOSEN_COUNTRY_KEY, countries, formatEur, monthlyPriceEur, pricingConfig } from "@/lib/pricing";
 import { PALETTE, brandTheme, type Strength } from "@/lib/brand";
 import { defaultLandingBrand, readBrandChoice } from "@/lib/brand-choice";
+import { clearRegisterDraft, readRegisterDraft, saveRegisterDraft } from "@/lib/register-draft";
 
 const COLOUR_KEY = {
   green: "color.green",
@@ -33,14 +34,27 @@ export default function RegisterForm({ detectedCountry = null }: { detectedCount
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [brandHex, setBrandHex] = useState(defaultLandingBrand);
+  const [draftReady, setDraftReady] = useState(false);
 
   useEffect(() => {
     setBrandHex(readBrandChoice());
+    const draft = readRegisterDraft(window.sessionStorage);
+    if (draft) {
+      setEmail(draft.email);
+      setBusinessName(draft.businessName);
+      if (draft.countryCode) setCountryCode(draft.countryCode);
+    }
     try {
       const stored = localStorage.getItem(CHOSEN_COUNTRY_KEY);
-      if (stored) setCountryCode(stored);
+      if (stored && !draft?.countryCode) setCountryCode(stored);
     } catch { /* ignore */ }
+    setDraftReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    saveRegisterDraft(window.sessionStorage, { email, businessName, countryCode });
+  }, [draftReady, email, businessName, countryCode]);
 
   const theme = brandTheme(brandHex);
   const baseId = (PALETTE.find((color) => color.hex.toLowerCase() === theme.base.toLowerCase())?.id ?? "blue") as keyof typeof COLOUR_KEY;
@@ -80,6 +94,7 @@ export default function RegisterForm({ detectedCountry = null }: { detectedCount
       return;
     }
 
+    clearRegisterDraft(window.sessionStorage);
     try {
       sessionStorage.setItem("kemkvitto-pending-login-email", email.trim());
     } catch {
@@ -196,7 +211,12 @@ export default function RegisterForm({ detectedCountry = null }: { detectedCount
               </span>
             </div>
             <p className="mt-2 text-base">
-              <Link href="/login#farg" className="font-semibold" style={{ color: "#1c1917", textDecoration: "underline" }}>{t("auth.changeColour")}</Link>
+              <Link
+                href="/login#farg"
+                className="font-semibold"
+                style={{ color: "#1c1917", textDecoration: "underline" }}
+                onClick={() => saveRegisterDraft(window.sessionStorage, { email, businessName, countryCode })}
+              >{t("auth.changeColour")}</Link>
               {" "}
               <span style={{ color: "#44403c" }}>{t("auth.colourLater")}</span>
             </p>
