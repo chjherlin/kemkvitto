@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { onBrand } from "@/lib/brand";
@@ -23,6 +24,7 @@ export default function AppMenu({
   onLogout: () => void;
 }) {
   const { t } = useI18n();
+  const { data: session, status: sessionStatus } = useSession();
   const [open, setOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [panelTop, setPanelTop] = useState(72);
@@ -34,14 +36,16 @@ export default function AppMenu({
   }
 
   useEffect(() => {
-    if (shouldAutoOpen(readGuideSeen(window.localStorage))) setGuideOpen(true);
     function openGuide() {
       writeGuideSeen(window.localStorage);
       setGuideOpen(true);
     }
+    if (sessionStatus === "authenticated" && shouldAutoOpen(readGuideSeen(window.localStorage), session?.subscriptionStatus)) {
+      setGuideOpen(true);
+    }
     window.addEventListener("kemkvitto-open-guide", openGuide);
     return () => window.removeEventListener("kemkvitto-open-guide", openGuide);
-  }, []);
+  }, [sessionStatus, session?.subscriptionStatus]);
 
   useEffect(() => {
     if (!open) return;

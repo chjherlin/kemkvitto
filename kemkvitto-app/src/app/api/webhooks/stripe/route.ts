@@ -4,6 +4,7 @@ import { getStripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase";
 import { findWasherIdByCustomer, loadWasherBilling, updateWasherBilling } from "@/lib/billing";
 import { assessBusinessTaxId, billingCountryMatches, type TaxIdInput } from "@/lib/subscription-rules";
+import { applySubscriptionEvent, checkoutSuccessPatch } from "@/lib/checkout-flow";
 import { reverseChargeNote, normalizeLocale } from "@/lib/subscription-notices";
 import { asId, subscriptionInterval, subscriptionPeriodEnd, subscriptionPriceCents } from "@/lib/stripe-billing";
 
@@ -154,11 +155,18 @@ export async function POST(request: Request) {
         console.log(`VAT unverified washer=${washerId}`);
       }
 
-      await saveSubscription(washerId, subscription, customerId);
       await updateWasherBilling(washerId, {
-        billing_country_code: billingCountry,
-        vat_number: decision.vatNumber,
-        vat_verification: decision.verificationStatus,
+        ...checkoutSuccessPatch({
+          subscriptionId,
+          customerId,
+          subscriptionStatus: subscription.status,
+          billingCountry,
+          vatNumber: decision.vatNumber,
+          verificationStatus: decision.verificationStatus,
+        }),
+        subscription_interval: subscriptionInterval(subscription),
+        current_period_end: subscriptionPeriodEnd(subscription),
+        price_amount_cents: subscriptionPriceCents(subscription),
       });
       break;
     }
@@ -186,38 +194,42 @@ export async function POST(request: Request) {
         break;
       }
       const current = await loadWasherBilling(washerId);
-      if (
+      const sameRejected =
         current.ok &&
+        current.washer.stripe_subscription_id === subscription.id &&
         (current.washer.subscription_status === "country_mismatch" ||
-          current.washer.subscription_status === "vat_missing")
-      ) {
-        break;
-      }
+          current.washer.subscription_status === "vat_missing");
+      if (sameRejected) break;
 
-      const taxIds = await customerTaxIds(stripe, customerId);
-      const decision = assessBusinessTaxId({
-        taxIds,
-        registeredCountry: subscription.metadata?.country_code,
-        billingCountry: current.ok ? current.washer.billing_country_code : null,
-      });
-      if (!decision.ok) {
-        if (decision.status === "vat_missing" && taxIds.length === 0) {
-          // Checkout copies the tax ID onto the customer as the session completes.
-          // This event can arrive first. Leave access closed; the session handler cancels if it stays missing.
-          console.log(`Subscription ${subscription.id} has no tax ID yet`);
-          break;
-        }
-        await rejectSubscription(stripe, washerId, subscription, customerId, decision.status, {});
+      // Checkout alone decides country and VAT. This event must not read the
+      // stored billing country: a previous rejected attempt can still be there
+      // while checkout.session.completed is writing the new one.
+      const accepted =
+        current.ok &&
+        (current.washer.subscription_status === "trialing" ||
+          current.washer.subscription_status === "active");
+      if (!accepted) {
+        const remembered = applySubscriptionEvent(
+          {
+            country_code: current.ok ? current.washer.country_code : null,
+            subscription_status: current.ok ? current.washer.subscription_status : null,
+            billing_country_code: null,
+            vat_number: null,
+            vat_verification: null,
+            stripe_subscription_id: current.ok ? current.washer.stripe_subscription_id : null,
+          },
+          { subscriptionId: subscription.id, subscriptionStatus: subscription.status },
+        );
+        await updateWasherBilling(washerId, {
+          stripe_customer_id: customerId,
+          stripe_subscription_id: remembered.stripe_subscription_id,
+          subscription_interval: subscriptionInterval(subscription),
+          current_period_end: subscriptionPeriodEnd(subscription),
+          price_amount_cents: subscriptionPriceCents(subscription),
+        });
         break;
-      }
-      if (decision.verificationStatus === "unverified") {
-        console.log(`VAT unverified washer=${washerId}`);
       }
       await saveSubscription(washerId, subscription, customerId);
-      await updateWasherBilling(washerId, {
-        vat_number: decision.vatNumber,
-        vat_verification: decision.verificationStatus,
-      });
       break;
     }
 
