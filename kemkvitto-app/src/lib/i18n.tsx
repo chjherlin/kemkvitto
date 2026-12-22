@@ -252,6 +252,7 @@ const translations = {
   },
   "auth.yourColour": { sv: "Er färg", en: "Your colour", da: "Jeres farve", no: "Deres farge" },
   "auth.changeColour": { sv: "Ändra", en: "Change", da: "Ændr", no: "Endre" },
+  "auth.continueRegister": { sv: "Fortsätt registreringen", en: "Continue registration", da: "Fortsæt registreringen", no: "Fortsett registreringen" },
   "auth.colourLater": {
     sv: "(Kan ändras när som helst senare)",
     en: "(Can be changed at any time later)",

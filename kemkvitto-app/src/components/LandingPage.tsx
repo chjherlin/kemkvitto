@@ -262,6 +262,13 @@ export default function LandingPage({
                 })}
               </div>
               <p className="mt-4 text-base" style={{ color: "#44403c" }}>{t("landing.pickerNote")}</p>
+              <Link
+                href="/register"
+                className="mt-4 inline-flex items-center justify-center rounded-xl px-4 text-base font-bold"
+                style={{ background: theme.brand, color: theme.onBrand, minHeight: "56px" }}
+              >
+                {t("auth.continueRegister")}
+              </Link>
             </div>
             <Preview theme={theme} business={t("landing.exampleBusiness")} ready={t("landing.readyTomorrow")} tGarment={tGarment} />
           </div>

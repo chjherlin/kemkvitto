@@ -71,8 +71,22 @@ export function checkoutAcceptState(
 }
 
 /**
+ * A subscription event may change status only for the subscription checkout
+ * already approved: same id, a stored VAT number, and neither rejection status.
+ */
+export function subscriptionAccepted(
+  state: Pick<WasherCheckoutState, "stripe_subscription_id" | "vat_number" | "subscription_status">,
+  subscriptionId: string,
+): boolean {
+  if (state.stripe_subscription_id !== subscriptionId) return false;
+  if (!state.vat_number) return false;
+  if (state.subscription_status === "country_mismatch" || state.subscription_status === "vat_missing") return false;
+  return true;
+}
+
+/**
  * Subscription events never read billing_country_code.
- * Access is granted only after checkout has already accepted the subscription.
+ * A new subscription that checkout has not approved does not change status.
  */
 export function applySubscriptionEvent(
   state: WasherCheckoutState,
@@ -96,9 +110,7 @@ export function applySubscriptionEvent(
     (state.subscription_status === "country_mismatch" || state.subscription_status === "vat_missing");
   if (sameRejected) return state;
 
-  if (state.subscription_status !== "trialing" && state.subscription_status !== "active") {
-    return { ...state, stripe_subscription_id: event.subscriptionId };
-  }
+  if (!subscriptionAccepted(state, event.subscriptionId)) return state;
 
   return {
     ...state,
