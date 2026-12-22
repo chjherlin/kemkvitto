@@ -3,6 +3,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase";
 
+const LIST_SELECT =
+  "id, receipt_number, tag_number, garments, delivery_date, drop_off_date, customer_email, customer_name, customer_phone, comment, created_at, amount_total, services, reminder_sent_at";
+
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
@@ -14,14 +17,13 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("receipts")
-    .select(
-      "id, receipt_number, garments, delivery_date, drop_off_date, customer_email, customer_name, customer_phone, comment, created_at"
-    )
+    .select(LIST_SELECT)
     .eq("washer_id", washerId)
     .order("created_at", { ascending: false })
     .limit(100);
 
   if (error) {
+    console.error("Receipt list error:", error.code, error.message);
     return NextResponse.json(
       { error: "Kunde inte hamta kvitton" },
       { status: 500 }

@@ -24,3 +24,25 @@ Thumbs.db
 
 # Playwright MCP
 .playwright-mcp/
+
+# Claude / LLM tooling
+CLAUDE.md
+.claude/
+.state/
+conversations/
+outputs/
+ref/
+log.md
+
+# WhatsApp / media dumps
+*.jpeg
+*.jpg
+*.png
+*.mp4
+*.mov
+# Exception: brand assets in public/
+!kemkvitto-app/public/*.png
+
+# Project data
+data/
+.gstack/

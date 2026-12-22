@@ -1,50 +1,62 @@
 "use client";
 
-const VAT_RATE = 0.25;
+import { memo } from "react";
+import { useI18n } from "@/lib/i18n";
+import { formatLaundryMoney, isUnpricedGarment } from "@/lib/laundry-defaults";
 
 export interface OrderItem {
   garment: string;
   qty: number;
-  bet: boolean;
   unitPrice: number;
+}
+
+export interface ServiceLine {
+  key: string;
+  label: string;
+  price: number;
 }
 
 interface OrderSummaryProps {
   items: OrderItem[];
-  betPrice: number;
   total: number;
   brandColor: string;
   onRemove: (garment: string) => void;
   onQtyChange: (garment: string, qty: number) => void;
-  onToggleTreatment: (garment: string) => void;
+  serviceLines?: ServiceLine[];
+  showPrices?: boolean;
+  omitTotal?: boolean;
+  countryCode?: string | null;
 }
 
-export default function OrderSummary({
+function OrderSummary({
   items,
-  betPrice,
   total,
   brandColor,
   onRemove,
   onQtyChange,
-  onToggleTreatment,
+  serviceLines,
+  showPrices = true,
+  omitTotal = false,
+  countryCode = null,
 }: OrderSummaryProps) {
-  if (items.length === 0) {
+  const { t, tGarment } = useI18n();
+
+  const pricedServices = serviceLines?.filter((line) => line.label) ?? [];
+  if (items.length === 0 && pricedServices.length === 0) {
     return (
       <div className="pos-order-empty">
-        <span style={{ color: "var(--text-light)", fontSize: "0.875rem" }}>
-          Tryck på plagg till vänster
+        <span style={{ color: "var(--text-light)", fontSize: "16px" }}>
+          {t("order.empty")}
         </span>
       </div>
     );
   }
 
-  const hasBet = items.some((i) => i.bet);
-  const vatAmount = Math.round(total * VAT_RATE / (1 + VAT_RATE));
-
   return (
     <div className="pos-order-list">
       {items.map((item) => {
         const lineTotal = item.unitPrice * item.qty;
+        const showLinePrice = showPrices && !isUnpricedGarment(item.garment) && lineTotal > 0;
         return (
           <div key={item.garment} className="pos-order-line">
             <div className="pos-order-line-left">
@@ -72,28 +84,16 @@ export default function OrderSummary({
                   +
                 </button>
               </div>
-              <span className="text-sm font-semibold" style={{ color: "var(--text)" }}>
-                {item.garment}
+              <span className="font-semibold" style={{ color: "var(--text)", fontSize: "16px" }}>
+                {tGarment(item.garment)}
               </span>
             </div>
             <div className="pos-order-line-right">
-              <button
-                type="button"
-                onClick={() => onToggleTreatment(item.garment)}
-                className="pos-treatment-badge"
-                style={{
-                  backgroundColor: item.bet
-                    ? `color-mix(in srgb, ${brandColor} 15%, white)`
-                    : "var(--bg)",
-                  color: item.bet ? brandColor : "var(--text-light)",
-                  borderColor: item.bet ? `color-mix(in srgb, ${brandColor} 30%, white)` : "var(--border)",
-                }}
-              >
-                {item.bet ? "Bet" : "Ej Bet"}
-              </button>
-              <span className="font-receipt text-sm font-medium" style={{ color: "var(--text-muted)", minWidth: "3.5rem", textAlign: "right" }}>
-                {lineTotal > 0 ? `${lineTotal} kr` : "—"}
-              </span>
+              {showLinePrice && (
+                <span className="font-receipt text-sm font-medium" style={{ color: "var(--text-muted)", minWidth: "3.5rem", textAlign: "right" }}>
+                  {formatLaundryMoney(lineTotal, countryCode)}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => onRemove(item.garment)}
@@ -107,29 +107,37 @@ export default function OrderSummary({
         );
       })}
 
-      {/* Bet surcharge */}
-      {betPrice > 0 && hasBet && (
-        <div className="pos-order-line" style={{ borderTop: "1px dashed var(--border)", paddingTop: "0.5rem" }}>
-          <span className="text-xs" style={{ color: "var(--text-light)" }}>Bet-tillägg</span>
-          <span className="font-receipt text-sm font-medium" style={{ color: "var(--text-muted)" }}>
-            {betPrice} kr
-          </span>
+      {/* Service lines */}
+      {pricedServices.length > 0 && (
+        <div style={{ borderTop: "1px dashed var(--border)", paddingTop: "0.375rem" }}>
+          {pricedServices.map((svc) => (
+            <div key={svc.key} className="pos-order-line">
+              <span className="font-medium" style={{ color: "var(--text-muted)", fontSize: "16px" }}>
+                {svc.label}
+              </span>
+              {showPrices && svc.price > 0 && (
+                <span className="font-receipt font-medium" style={{ color: "var(--text-muted)", fontSize: "16px" }}>
+                  {formatLaundryMoney(svc.price, countryCode)}
+                </span>
+              )}
+            </div>
+          ))}
         </div>
       )}
 
       {/* Totals */}
-      {total > 0 && (
+      {showPrices && omitTotal && (
+        <div style={{ borderTop: "2px solid var(--border)", marginTop: "0.5rem", paddingTop: "0.625rem" }}>
+          <p style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "var(--text)" }}>{t("price.byLaundry")}</p>
+          <p style={{ margin: "0.25rem 0 0", fontSize: "16px", color: "var(--text-muted)" }}>{t("price.omittedHint")}</p>
+        </div>
+      )}
+      {showPrices && !omitTotal && total > 0 && (
         <div style={{ borderTop: "2px solid var(--border)", marginTop: "0.5rem", paddingTop: "0.625rem" }}>
           <div className="pos-order-line">
-            <span className="text-xs uppercase tracking-wider" style={{ color: "var(--text-light)" }}>Summa</span>
+            <span className="uppercase tracking-wider" style={{ color: "var(--text-light)", fontSize: "16px" }}>{t("order.total")}</span>
             <span className="font-receipt text-lg font-bold" style={{ color: brandColor }}>
-              {total} kr
-            </span>
-          </div>
-          <div className="pos-order-line" style={{ marginTop: "-0.25rem" }}>
-            <span className="text-xs" style={{ color: "var(--text-light)" }}>varav moms (25%)</span>
-            <span className="font-receipt text-xs" style={{ color: "var(--text-light)" }}>
-              {vatAmount} kr
+              {formatLaundryMoney(total, countryCode)}
             </span>
           </div>
         </div>
@@ -137,3 +145,5 @@ export default function OrderSummary({
     </div>
   );
 }
+
+export default memo(OrderSummary);

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase";
 import { sendReceiptEmail } from "@/lib/email";
+import { loadMailWasher } from "@/lib/mail-washer";
 
 export async function POST(
   request: Request,
@@ -30,8 +31,10 @@ export async function POST(
     );
   }
 
-  // Send email (console stub for now)
-  await sendReceiptEmail(receipt);
+  // Fetch washer info for branding and pricing
+  const washer = await loadMailWasher(supabase, receipt.washer_id);
+
+  await sendReceiptEmail(receipt, washer);
 
   return NextResponse.json({ ok: true });
 }

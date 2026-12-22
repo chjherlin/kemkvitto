@@ -1,125 +1,117 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/lib/i18n";
+import EmailSuggestion from "@/components/EmailSuggestion";
 
-interface CustomerResult {
-  name: string;
-  phone: string;
+interface CustomerHit {
   email: string;
 }
 
 interface CustomerSearchProps {
-  name: string;
-  phone: string;
   email: string;
-  onSelect: (customer: { name: string; phone: string; email: string }) => void;
-  onNameChange: (name: string) => void;
-  onPhoneChange: (phone: string) => void;
   onEmailChange: (email: string) => void;
+  brandColor?: string;
+  suggestionDismissed?: boolean;
+  onDismissSuggestion?: () => void;
 }
 
 export default function CustomerSearch({
-  name,
-  phone,
   email,
-  onSelect,
-  onNameChange,
-  onPhoneChange,
   onEmailChange,
+  brandColor,
+  suggestionDismissed,
+  onDismissSuggestion,
 }: CustomerSearchProps) {
-  const [results, setResults] = useState<CustomerResult[]>([]);
-  const [showDropdown, setShowDropdown] = useState(false);
+  const { t } = useI18n();
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<CustomerHit[]>([]);
+  const [open, setOpen] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setShowDropdown(false);
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  function handleSearch(q: string) {
-    onNameChange(q);
-
+  function search(value: string) {
+    setQuery(value);
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (q.length < 2) {
+    if (value.trim().length < 4) {
       setResults([]);
-      setShowDropdown(false);
+      setOpen(false);
       return;
     }
-
     debounceRef.current = setTimeout(async () => {
-      const res = await fetch(`/api/receipts/autocomplete?q=${encodeURIComponent(q)}`);
-      const data = await res.json();
-      const customers = data.customers || [];
-      setResults(customers);
-      setShowDropdown(customers.length > 0);
-    }, 300);
-  }
-
-  function selectCustomer(c: CustomerResult) {
-    onSelect(c);
-    setShowDropdown(false);
+      try {
+        const res = await fetch(`/api/customers?q=${encodeURIComponent(value.trim())}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const hits = (data.customers || []) as CustomerHit[];
+        setResults(hits);
+        setOpen(hits.length > 0);
+      } catch {
+        setResults([]);
+        setOpen(false);
+      }
+    }, 250);
   }
 
   return (
     <div ref={containerRef} className="pos-customer-search">
-      {/* Name — full width, larger, with search icon */}
       <div className="relative">
-        <div className="pos-search-icon">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-        </div>
         <input
-          type="text"
-          value={name}
-          onChange={(e) => handleSearch(e.target.value)}
-          onFocus={() => results.length > 0 && setShowDropdown(true)}
-          placeholder="Sök eller skriv kundnamn..."
-          className="pos-input pos-input-name"
-          style={{ width: "100%" }}
+          type="search"
+          value={query}
+          onChange={(event) => search(event.target.value)}
+          placeholder={t("customer.searchPlaceholder")}
+          autoComplete="off"
+          className="pos-input"
+          style={{ width: "100%", minHeight: "56px" }}
         />
-        {showDropdown && (
+        {open && results.length > 0 && (
           <div className="pos-customer-dropdown">
-            {results.map((c, i) => (
+            {results.map((hit) => (
               <button
-                key={i}
+                key={hit.email}
                 type="button"
-                onClick={() => selectCustomer(c)}
+                onClick={() => {
+                  onEmailChange(hit.email);
+                  setQuery("");
+                  setOpen(false);
+                  setResults([]);
+                }}
                 className="pos-customer-option"
+                style={{ minHeight: "56px", fontSize: "16px" }}
               >
-                <span className="font-semibold" style={{ flex: 1 }}>{c.name || "—"}</span>
-                {c.phone && <span className="text-xs" style={{ color: "var(--text-light)" }}>{c.phone}</span>}
-                {c.email && <span className="text-xs" style={{ color: "var(--text-light)" }}>{c.email}</span>}
+                <span className="font-semibold" style={{ flex: 1 }}>{hit.email}</span>
               </button>
             ))}
           </div>
         )}
       </div>
-
-      {/* Phone + Email row */}
-      <div className="pos-customer-inputs">
-        <input
-          type="tel"
-          value={phone}
-          onChange={(e) => onPhoneChange(e.target.value)}
-          placeholder="Telefon"
-          className="pos-input"
-          style={{ flex: 1 }}
-        />
+      <div>
         <input
           type="email"
           value={email}
-          onChange={(e) => onEmailChange(e.target.value)}
-          placeholder="E-post"
+          onChange={(event) => onEmailChange(event.target.value)}
+          placeholder={t("customer.email")}
+          autoComplete="off"
           className="pos-input"
-          style={{ flex: 1 }}
+          style={{ width: "100%", minHeight: "56px" }}
+        />
+        <EmailSuggestion
+          value={email}
+          onPick={onEmailChange}
+          brandColor={brandColor}
+          dismissed={suggestionDismissed}
+          onDismiss={onDismissSuggestion}
         />
       </div>
     </div>
