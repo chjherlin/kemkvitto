@@ -13,7 +13,20 @@ test("mail logos skip middleware and app pages still match", () => {
   }
   assert.equal(middlewareMatches("/receipts"), true);
   assert.equal(middlewareMatches("/settings"), true);
+  for (const path of [
+    "/manifest.webmanifest",
+    "/opengraph-image",
+    "/twitter-image",
+    "/apple-icon",
+    "/icon.svg",
+    "/icon-192.png",
+    "/icon-512.png",
+  ]) {
+    assert.equal(middlewareMatches(path), false, path);
+  }
   const middleware = readFileSync(new URL("../middleware.ts", import.meta.url), "utf8");
   assert.equal(middleware.includes("png|jpg|jpeg|gif|svg|webp|ico"), true);
   assert.equal(MIDDLEWARE_MATCHER.includes("png|jpg|jpeg|gif|svg|webp|ico"), true);
+  assert.equal(middleware.includes("manifest.webmanifest"), true);
+  assert.equal(middleware.includes("opengraph-image"), true);
 });
