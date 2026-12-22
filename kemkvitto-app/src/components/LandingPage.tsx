@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n";
 import { PALETTE, STRENGTHS, applyStrength, brandTheme, type Strength } from "@/lib/brand";
 import { defaultLandingBrand, readBrandChoice, writeBrandChoice } from "@/lib/brand-choice";
 import { CHOSEN_COUNTRY_KEY, formatEur, monthlyPriceEur, pricingConfig } from "@/lib/pricing";
+import LocalPrice from "@/components/LocalPrice";
 
 const PREVIEW_TILES = [
   { name: "Kavaj", selected: false },
@@ -22,7 +23,13 @@ const PREVIEW_TILES = [
   { name: "Skjorta", selected: false },
 ];
 
-export default function LandingPage({ detectedCountry }: { detectedCountry: string | null }) {
+export default function LandingPage({
+  detectedCountry,
+  rates = null,
+}: {
+  detectedCountry: string | null;
+  rates?: Record<string, number> | null;
+}) {
   const router = useRouter();
   const { t, tGarment } = useI18n();
   const [email, setEmail] = useState("");
@@ -273,7 +280,7 @@ export default function LandingPage({ detectedCountry }: { detectedCountry: stri
 
       <section className="mt-10 px-4 py-12 text-center" style={{ background: theme.brand, color: theme.onBrand }}>
         <h2 className="text-3xl font-bold" style={{ fontFamily: "var(--font-jost), sans-serif" }}>{t("trial.offer").replaceAll("{days}", String(pricingConfig.trialDays))}</h2>
-        <VisitorPrice chosenCountry={chosenCountry} detectedCountry={detectedCountry} perMonth={t("landing.perMonth")} />
+        <VisitorPrice chosenCountry={chosenCountry} detectedCountry={detectedCountry} perMonth={t("landing.perMonth")} rates={rates} />
         <Link
           href="/register"
           className="mt-6 inline-flex items-center justify-center rounded-xl px-8 text-base font-bold"
@@ -306,16 +313,23 @@ function VisitorPrice({
   chosenCountry,
   detectedCountry,
   perMonth,
+  rates,
 }: {
   chosenCountry: string | null;
   detectedCountry: string | null;
   perMonth: string;
+  rates: Record<string, number> | null;
 }) {
   const hasChoice = Boolean(chosenCountry);
   const code = hasChoice ? chosenCountry : detectedCountry;
   const monthly = code ? monthlyPriceEur(code) : null;
-  if (monthly == null) return null;
-  return <p className="mt-3 text-lg font-receipt">{formatEur(monthly)} {perMonth}</p>;
+  if (monthly == null || !code) return null;
+  return (
+    <div className="mt-3">
+      <p className="text-lg font-receipt">{formatEur(monthly)} {perMonth}</p>
+      <LocalPrice eur={monthly} countryCode={code} rates={rates} period="month" />
+    </div>
+  );
 }
 
 function Card({ title, lines, border }: { title: string; lines: string[]; border?: string }) {

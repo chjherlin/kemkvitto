@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getStripe } from "@/lib/stripe";
-import { loadWasherBilling } from "@/lib/billing";
+import { loadWasherBilling, updateWasherBilling } from "@/lib/billing";
+import { rejectedAttemptReset } from "@/lib/checkout-flow";
 import { isSoldCountry, priceCents, pricingConfig, type BillingInterval } from "@/lib/pricing";
 import { reverseChargeNote, normalizeLocale } from "@/lib/subscription-notices";
 import { subscriptionAllowsAccess } from "@/lib/subscription-rules";
@@ -30,6 +31,14 @@ export async function POST(request: Request) {
   }
   if (subscriptionAllowsAccess(washer.subscription_status)) {
     return NextResponse.json({ error: "Already subscribed" }, { status: 409 });
+  }
+
+  const reset = rejectedAttemptReset(washer.subscription_status);
+  if (reset) {
+    const cleared = await updateWasherBilling(washerId, reset);
+    if (!cleared.ok) {
+      return NextResponse.json({ error: "Could not start checkout" }, { status: 500 });
+    }
   }
 
   const productId = process.env.STRIPE_SUBSCRIPTION_PRODUCT_ID;

@@ -24,14 +24,23 @@ function memory() {
 
 test("the first viewing sets the flag and does not open again", () => {
   const storage = memory();
-  assert.equal(shouldAutoOpen(readGuideSeen(storage)), true);
+  assert.equal(shouldAutoOpen(readGuideSeen(storage), "trialing"), true);
   writeGuideSeen(storage);
   assert.equal(storage.getItem(GUIDE_SEEN_KEY), "1");
-  assert.equal(shouldAutoOpen(readGuideSeen(storage)), false);
+  assert.equal(shouldAutoOpen(readGuideSeen(storage), "trialing"), false);
   assert.equal(readGuideSeen({
     getItem() { throw new Error("blocked"); },
     setItem() { throw new Error("blocked"); },
   }), false);
+});
+
+test("the guide opens by itself only while the subscription is trialing or active", () => {
+  assert.equal(shouldAutoOpen(false, "trialing"), true);
+  assert.equal(shouldAutoOpen(false, "active"), true);
+  assert.equal(shouldAutoOpen(false, null), false);
+  assert.equal(shouldAutoOpen(false, "country_mismatch"), false);
+  assert.equal(shouldAutoOpen(false, "canceled"), false);
+  assert.equal(shouldAutoOpen(true, "active"), false);
 });
 
 test("the button can open the guide after the flag is set", () => {

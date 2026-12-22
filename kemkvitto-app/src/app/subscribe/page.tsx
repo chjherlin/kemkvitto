@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n";
 import { CHOSEN_COUNTRY_KEY, formatEur, monthlyPriceEur, pricingConfig, yearlyPriceEur } from "@/lib/pricing";
 import { INK_DARK, INK_LIGHT, brandTheme } from "@/lib/brand";
 import { figtree, jost, mono } from "@/lib/fonts";
+import LocalPrice from "@/components/LocalPrice";
 
 interface StatusResponse {
   missingColumns?: boolean;
@@ -37,6 +38,7 @@ export default function SubscribePage() {
   const [loading, setLoading] = useState(false);
   const [businessName, setBusinessName] = useState("");
   const [brandHex, setBrandHex] = useState("");
+  const [rates, setRates] = useState<Record<string, number> | null>(null);
   const hasLoaded = useRef(false);
 
   useEffect(() => {
@@ -49,9 +51,11 @@ export default function SubscribePage() {
     Promise.all([
       fetch("/api/subscription/status").then((r) => r.json()),
       fetch("/api/receipts/next-number").then((r) => r.json()).catch(() => ({})),
+      fetch("/api/subscription/rates").then((r) => r.json()).catch(() => ({ rates: null })),
     ])
-      .then(([data, washer]: [StatusResponse, { businessName?: string; brandColor?: string }]) => {
+      .then(([data, washer, rateBody]: [StatusResponse, { businessName?: string; brandColor?: string }, { rates?: Record<string, number> | null }]) => {
         setInfo(data);
+        setRates(rateBody.rates ?? null);
         if (data.countryCode) setCountryCode(data.countryCode);
         if (washer.businessName) setBusinessName(washer.businessName);
         if (washer.brandColor) setBrandHex(washer.brandColor);
@@ -230,6 +234,10 @@ export default function SubscribePage() {
                   {formatEur(price)}
                 </div>
               )}
+              {price != null && pricedCountry && (
+                <LocalPrice eur={price} countryCode={pricedCountry} rates={rates} period={interval} />
+              )}
+              <p className="mt-2 text-base">{t("subscribe.priceCountry")}</p>
               {interval === "year" && (
                 <p className="mt-2 text-base font-bold">
                   {t("subscribe.savePrefix")} {savePercent} {t("subscribe.saveSuffix")}

@@ -30,9 +30,10 @@ export function writeGuideSeen(storage: GuideStorage | null): void {
   }
 }
 
-/** First sign-in on this device. A later visit does not open it again. */
-export function shouldAutoOpen(seen: boolean): boolean {
-  return !seen;
+/** First sign-in on this device, and only after the laundry has paid or is trialing. */
+export function shouldAutoOpen(seen: boolean, status?: string | null): boolean {
+  if (seen) return false;
+  return status === "trialing" || status === "active";
 }
 
 export function moveGuide(step: number, direction: "next" | "back"): number {
